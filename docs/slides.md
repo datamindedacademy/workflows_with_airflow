@@ -273,7 +273,7 @@ label: 1 · Orchestration
 # Example DAG in Airflow with 5 <span class="dm-accent">tasks</span>
 
 <div class="flex justify-center mt-10">
-<img src="/img/example-dag-5-tasks-ui.png" alt="Airflow graph view of a five-task DAG: make_choice fans out to create_report and send_most_recent_report, create_report fans out to foo and send_most_recent_report, and send_most_recent_report leads to signal_done" style="width: 100%; max-height: 300px; object-fit: contain" />
+<img src="/img/example-dag-5-tasks-3.4.png" alt="Airflow 3.4 graph view of a five-task DAG, all tasks successful: make_choice fans out to create_report and send_most_recent_report, create_report fans out to foo and send_most_recent_report, and send_most_recent_report leads to signal_done" style="width: 100%; max-height: 300px; object-fit: contain; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 </div>
 
 ---
@@ -486,7 +486,7 @@ label: 3 · The web UI
 # Web UI: DAGs <span class="dm-accent">view</span>
 
 <div class="flex justify-center mt-4">
-<img src="/img/webui-dags.png" alt="Airflow DAGs list view" style="height: 340px; object-fit: contain" />
+<img src="/img/webui-dags-3.4.png" alt="Airflow 3.4 DAGs list view: one card per DAG with its tags, schedule, latest and next run, run and task state counts and a bar chart of recent run durations" style="width: auto; height: auto; max-width: 100%; max-height: 340px; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 </div>
 
 <!--
@@ -517,7 +517,7 @@ label: 3 · The web UI
 # Web UI: graph <span class="dm-accent">view</span>
 
 <div class="flex justify-center mt-4">
-<img src="/img/webui-graph.png" alt="Airflow graph view" style="height: 320px; object-fit: contain" />
+<img src="/img/webui-graph-3.4.png" alt="Airflow 3.4 graph view of a finished run: each task is a node coloured by its state, with arrows for the dependencies" style="width: auto; height: auto; max-width: 100%; max-height: 320px; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 </div>
 
 <p class="mt-4 text-center text-lg">Great in development, because a picture says more than a thousand words (of Python 🐍).</p>
@@ -530,7 +530,7 @@ label: 3 · The web UI
 # Web UI: Gantt <span class="dm-accent">chart</span>
 
 <div class="flex justify-center mt-4">
-<img src="/img/webui-gantt.png" alt="Airflow Gantt chart view" style="height: 320px; object-fit: contain" />
+<img src="/img/webui-gantt-3.4.png" alt="Airflow 3.4 Gantt chart of one run: a bar per task showing when it was queued and when it ran, with the two parallel tasks overlapping" style="width: auto; height: auto; max-width: 100%; max-height: 320px; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 </div>
 
 <div class="mt-4">
@@ -547,7 +547,7 @@ label: 3 · The web UI
 # Web UI: calendar <span class="dm-accent">view</span>
 
 <div class="flex justify-center mt-4">
-<img src="/img/webui-calendar.png" alt="Airflow calendar view" style="height: 380px; object-fit: contain" />
+<img src="/img/webui-calendar-3.4.png" alt="Airflow 3.4 calendar view for November 2026: one green square per successful daily run" style="width: auto; height: auto; max-width: 100%; max-height: 300px; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 </div>
 
 ---
@@ -564,7 +564,7 @@ A read-only view on the code behind the workflow. In Airflow 3 it also shows the
 </div>
 
 <div class="flex justify-center mt-4">
-<img src="/img/webui-code.png" alt="Airflow code view" style="height: 300px; object-fit: contain" />
+<img src="/img/webui-code-3.4.png" alt="Airflow 3.4 code view: the Python source of the DAG with a selector for the DAG version" style="width: auto; height: auto; max-width: 100%; max-height: 300px; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 </div>
 
 <!--
@@ -1405,9 +1405,9 @@ with dag:
 </DmColumn>
 <DmColumn tone="plain" divider class="col-w1">
 
-<img src="/img/taskgroups-expanded.png" alt="Graph view of the same DAG with both task groups expanded into five parallel tasks each" style="height: 175px; width: 100%; object-fit: contain" />
+<img src="/img/taskgroups-expanded-3.4.png" alt="Graph view of the same DAG with both task groups expanded into five parallel tasks each" style="width: auto; height: auto; max-width: 100%; max-height: 235px; display: block; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 
-<img src="/img/taskgroups-collapse.gif" alt="The same graph with the task groups collapsed into single nodes" style="height: 105px; width: 100%; object-fit: contain; margin-top: 6px" />
+<img src="/img/taskgroups-collapsed-3.4.png" alt="The same graph with the task groups collapsed into single nodes" style="width: auto; height: auto; max-width: 100%; max-height: 62px; display: block; margin-top: 10px; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 
 <p class="mt-1 text-sm opacity-80">Collapsed in the graph view, expandable on click. The DAG behaves identically.</p>
 
@@ -1928,9 +1928,9 @@ PythonOperator(
 </DmColumn>
 <DmColumn tone="plain" divider class="col-w1">
 
-<img src="/img/webui-rendered-template.png" alt="The Rendered Template tab of a task instance, showing the op_args after the Jinja templates have been resolved" style="width: 100%; object-fit: contain" />
+<img src="/img/webui-rendered-template-3.4.png" alt="The Rendered Templates tab of a task instance, showing the op_args after the Jinja templates have been resolved: Day of week Monday, Task id print_context, Days since start 2, Environment test" style="width: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 
-<p class="mt-2 text-sm opacity-80">The <b>Rendered Template</b> tab on a task instance shows exactly what the worker received.</p>
+<p class="mt-2 text-sm opacity-80">The <b>Rendered Templates</b> tab on a task instance shows exactly what the worker received.</p>
 
 </DmColumn>
 </DmColumns>
@@ -2334,7 +2334,7 @@ dag = DAG(
 </DmColumn>
 </DmColumns>
 
-<img src="/img/webui-tag-filter.png" alt="The Airflow 3 DAGs list filtered on the example2 tag, showing the two matching DAGs with their schedule, latest run and tags" class="mt-4" style="width: 100%; object-fit: contain" />
+<img src="/img/webui-tag-filter-3.4.png" alt="The Airflow 3.4 DAGs list filtered on the example2 tag, showing the two matching DAGs with their schedule, latest run and tags" class="mt-4" style="width: auto; height: auto; max-width: 100%; max-height: 175px; display: block; margin: 0 auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 
 <DmBanner tone="violet" icon="i-mdi-filter-outline" class="mt-4">
 Filter the DAGs list by tag, then share the URL: the Airflow 3 UI keeps the filter in the query string.
@@ -2365,12 +2365,12 @@ dag = DAG("timezone aware DAG", description="This DAG observes daylight saving t
 <DmColumns class="mt-4" :gap="16">
 <DmColumn header="UI set to UTC" tone="navy">
 
-<img src="/img/webui-tz-utc.png" alt="The UI showing the next run in UTC: 2022-06-10 10:00:00" style="height: 155px; width: 100%; object-fit: contain" />
+<img src="/img/webui-tz-utc-3.4.png" alt="The DAG card with the UI in UTC: the next run is 2026-12-02 11:00:00" style="width: 100%; height: auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 
 </DmColumn>
-<DmColumn header="UI set to CEST (+02:00)" tone="violet" divider>
+<DmColumn header="UI set to CET (+01:00)" tone="violet" divider>
 
-<img src="/img/webui-tz-cest.png" alt="The same run shown in CEST: 2022-06-10 12:00:00" style="height: 155px; width: 100%; object-fit: contain" />
+<img src="/img/webui-tz-cet-3.4.png" alt="The same DAG card with the UI in Europe/Brussels: the next run is 2026-12-02 12:00:00" style="width: 100%; height: auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 
 </DmColumn>
 </DmColumns>
