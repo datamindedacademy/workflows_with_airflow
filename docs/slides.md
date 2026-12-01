@@ -2234,15 +2234,25 @@ label: 11 · Best practices
 
 # Airflow best <span class="dm-accent">practices</span>
 
-<div class="mt-4">
-
-- Don't perform time-consuming operations at the top level. The DAG processor shouldn't make database connections, run simulations, or transform tables. Put that work in operators
-- **Create idempotent workflows.** You should be able to "time travel" and rerun jobs weeks after their intended trigger moment, as if they ran on the day they had to. Use upserts instead of inserts, and template on the logical date rather than `datetime.now()`
-- Idempotency is what makes **retries** safe. A task that is *not* idempotent is the one that needs `retries=0`
-- Each DAG has an owner / responsible
-- Specify timezone to prevent time-zone issues: `pendulum.datetime(2026, 7, 1, tz="Europe/Paris")`
-- Only a very limited amount of data can be shared between operators via XComs. If two operators need to share information, consider combining them into one operator, or communicating via shared files
-
+<div class="gd-grid-3 mt-4">
+<DmInfoCard icon="i-mdi-timer-sand" title="Keep the top level cheap">
+Don't perform time-consuming operations at the top level. The DAG processor shouldn't make database connections, run simulations, or transform tables. Put that work in operators.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-history" title="Create idempotent workflows">
+You should be able to "time travel" and rerun jobs weeks after their intended trigger moment, as if they ran on the day they had to. Use upserts instead of inserts, and template on the logical date rather than <code>datetime.now()</code>.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-refresh" title="Retries need idempotency" iconTone="navy">
+Idempotency is what makes <b>retries</b> safe. A task that is <i>not</i> idempotent is the one that needs <code>retries=0</code>.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-account-outline" title="Give every DAG an owner" iconTone="navy">
+Each DAG has an owner / responsible.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-earth" title="Specify the timezone">
+Specify timezone to prevent time-zone issues: <code>pendulum.datetime(2026, 7, 1, tz="Europe/Paris")</code>
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-swap-horizontal" title="Keep XComs small" iconTone="navy">
+Only a very limited amount of data can be shared between operators via XComs. If two operators need to share information, consider combining them into one operator, or communicating via shared files.
+</DmInfoCard>
 </div>
 
 ---
@@ -2377,16 +2387,16 @@ label: 11 · Best practices
 
 # Managed <span class="dm-accent">Airflow</span>
 
-<div class="dm-logo-row mt-8">
-<div class="dm-logo-item"><img src="/img/logo-mwaa.png" alt="AWS MWAA logo" /><span>MWAA</span></div>
-<div class="dm-logo-item"><img src="/img/logo-astronomer.png" alt="Astronomer logo" /><span>Astronomer</span></div>
-<div class="dm-logo-item"><img src="/img/logo-composer.png" alt="Google Cloud Composer logo" /><span>Composer</span></div>
-<div class="dm-logo-item dm-logo-item--wordmark"><img src="/img/logo-conveyor.png" alt="Conveyor logo" /></div>
+<div class="gd-logos">
+<div class="gd-logo"><img src="/img/logo-mwaa.png" alt="AWS MWAA logo" /><span>MWAA</span></div>
+<div class="gd-logo"><img src="/img/logo-astronomer.png" alt="Astronomer logo" /><span>Astronomer</span></div>
+<div class="gd-logo"><img src="/img/logo-composer.png" alt="Google Cloud Composer logo" /><span>Composer</span></div>
+<div class="gd-logo gd-logo--wordmark"><img src="/img/logo-conveyor.png" alt="Conveyor logo" /></div>
 </div>
 
-<p class="mt-8">Managed means someone else runs the scheduler, the database and the upgrades. You still write the DAGs.</p>
+<p class="gd-lead">Managed means someone else runs the scheduler, the database and the upgrades. You still write the DAGs.</p>
 
-<DmBanner tone="authentic" icon="i-mdi-tag-check-outline" class="mt-4">
+<DmBanner tone="authentic" icon="i-mdi-tag-check-outline" class="mt-5">
 The question to ask any of them in 2026: <b>which Airflow version do you actually offer, and how long after an upstream release?</b> Airflow 3 was a major migration, and the managed offerings did not all arrive at once.
 </DmBanner>
 
@@ -2428,27 +2438,27 @@ label: 12 · Wrap-up
 
 # Airflow: what's <span class="dm-accent">next?</span>
 
-<DmColumns class="mt-4" :gap="16">
-<DmColumn header="Go deeper on what we covered" tone="navy">
+<div class="gd-next">
+<div class="gd-next-col gd-next-col--navy">
+<div class="gd-next-head">Go deeper on what we covered</div>
+<div class="gd-next-row"><div class="gd-ico"><div class="i-mdi-bug-outline"></div></div><div><code>dag.test()</code>: run a whole DAG in one Python process, no scheduler, straight in your debugger</div></div>
+<div class="gd-next-row"><div class="gd-ico"><div class="i-mdi-puzzle-outline"></div></div><div>Custom operators and hooks</div></div>
+<div class="gd-next-row"><div class="gd-ico"><div class="i-mdi-check-decagram-outline"></div></div><div>Testing and DAG validation in CI</div></div>
+<div class="gd-next-row"><div class="gd-ico"><div class="i-mdi-file-cog-outline"></div></div><div>Dynamic DAG creation, e.g. from YAML</div></div>
+</div>
+<div class="gd-next-col gd-next-col--violet">
+<div class="gd-next-head">Newer Airflow 3 ground</div>
+<div class="gd-next-row"><div class="gd-ico"><div class="i-mdi-account-check-outline"></div></div><div><b>Human-in-the-loop</b> (3.1): approve, reject or pick a branch mid-run</div></div>
+<div class="gd-next-row"><div class="gd-ico"><div class="i-mdi-database-eye-outline"></div></div><div><b><code>@asset</code></b> and asset watchers for event-driven pipelines</div></div>
+<div class="gd-next-row"><div class="gd-ico"><div class="i-mdi-source-branch"></div></div><div><b>DAG versioning</b> and DAG bundles</div></div>
+<div class="gd-next-row"><div class="gd-ico"><div class="i-mdi-server-network-outline"></div></div><div>Edge executor, and multi-team deployments</div></div>
+<div class="gd-next-row"><div class="gd-ico"><div class="i-mdi-new-box"></div></div><div>&hellip;and everything 3.2&ndash;3.4 added, on the next slide</div></div>
+</div>
+</div>
 
-- `dag.test()`: run a whole DAG in one Python process, no scheduler, straight in your debugger
-- Custom operators and hooks
-- Testing and DAG validation in CI
-- Dynamic DAG creation, e.g. from YAML
-
-</DmColumn>
-<DmColumn header="Newer Airflow 3 ground" tone="violet" divider>
-
-- **Human-in-the-loop** (3.1): approve, reject or pick a branch mid-run
-- **`@asset`** and asset watchers for event-driven pipelines
-- **DAG versioning** and DAG bundles
-- Edge executor, and multi-team deployments
-- …and everything 3.2–3.4 added, on the next slide
-
-</DmColumn>
-</DmColumns>
-
-<p class="mt-6">Plus the operational half: hosting and executors, CI/CD, secrets, monitoring, lineage.</p>
+<DmBanner tone="authentic" icon="i-mdi-cloud-cog-outline" class="mt-4">
+Plus the operational half: hosting and executors, CI/CD, secrets, monitoring, lineage.
+</DmBanner>
 
 ---
 layout: default
