@@ -294,7 +294,7 @@ label: 1 · Orchestration
 <div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-file-pdf-box dm-chip-glyph"></div></div>Create a PDF</div>
 <div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-database-search-outline dm-chip-glyph"></div></div>Execute SQL on Snowflake</div>
 <div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-email-outline dm-chip-glyph"></div></div>Send an email</div>
-<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-robot-outline dm-chip-glyph"></div></div>Call GPT-4</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-robot-outline dm-chip-glyph"></div></div>Call an LLM</div>
 <div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-docker dm-chip-glyph"></div></div>Run a Docker container</div>
 <div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-table-merge-cells dm-chip-glyph"></div></div>Join 2 parquet tables and aggregate</div>
 </div>
@@ -367,12 +367,12 @@ label: 2 · Architecture
 </DmColumn>
 <DmColumn header="Airflow 3" tone="violet" divider>
 
-<svg class="dm-arch" viewBox="0 0 460 280" width="400" height="244" style="font-family: inherit" role="img" aria-label="Airflow 3 architecture: the scheduler and the DAG processor access the metadata database directly; workers and the triggerer go through the API server using the Task SDK, and only the API server touches the database on their behalf">
+<svg class="dm-arch" viewBox="0 0 460 280" width="400" height="244" style="font-family: inherit" role="img" aria-label="Airflow 3 architecture: the scheduler talks to the metadata database directly. The DAG processor and the triggerer reach it through their own in-process API server. Workers reach it only through the API server, using the Task SDK. User code never touches the database directly.">
   <defs><marker id="a3c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#fc6b51"/></marker><marker id="a3v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#543edc"/></marker></defs>
   <rect x="8" y="22" width="128" height="48" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
   <text x="72.0" y="44.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Scheduler</text><text x="72.0" y="60.0" text-anchor="middle" fill="#080635" style="font-size: 11.5px; opacity: .85">with executor</text>
   <rect x="8" y="92" width="128" height="44" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
-  <text x="72.0" y="119.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">DAG processor</text>
+  <text x="72.0" y="110.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">DAG processor</text><text x="72.0" y="126.0" text-anchor="middle" fill="#543edc" style="font-size: 10.5px; font-weight: 700">+ in-process API server</text>
   <path d="M196 32 v44 a34 12 0 0 0 68 0 v-44" fill="#080635"/>
   <ellipse cx="230" cy="32" rx="34" ry="12" fill="#36288f" stroke="#fff" stroke-width="1.5"/>
   <text x="230" y="60" text-anchor="middle" fill="#fff" style="font-size: 12px; font-weight: 700">Metadata</text>
@@ -380,16 +380,16 @@ label: 2 · Architecture
   <rect x="170" y="166" width="120" height="44" rx="9" fill="#543edc" stroke="#543edc" stroke-width="1.5"/>
   <text x="230.0" y="186.0" text-anchor="middle" fill="#fff" style="font-size: 14px; font-weight: 700">API server</text><text x="230.0" y="202.0" text-anchor="middle" fill="#fff" style="font-size: 11.5px; opacity: .85">also serves the UI</text>
   <rect x="324" y="100" width="128" height="44" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
-  <text x="388.0" y="127.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Triggerer</text>
+  <text x="388.0" y="118.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Triggerer</text><text x="388.0" y="134.0" text-anchor="middle" fill="#543edc" style="font-size: 10.5px; font-weight: 700">+ in-process API server</text>
   <rect x="324" y="166" width="128" height="44" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
   <text x="388.0" y="193.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Workers</text>
   <line x1="136" y1="48" x2="190" y2="52" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a3c)"/>
   <line x1="136" y1="114" x2="192" y2="84" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a3c)"/>
   <line x1="230" y1="166" x2="230" y2="102" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a3c)"/>
   <line x1="324" y1="188" x2="292" y2="188" style="stroke-width: 2.5px" stroke="#543edc" marker-end="url(#a3v)"/>
-  <line x1="324" y1="134" x2="290" y2="172" style="stroke-width: 2.5px" stroke="#543edc" marker-end="url(#a3v)"/>
-  <text x="230" y="254" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Only the API server, scheduler and DAG processor</text>
-  <text x="230" y="272" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">touch the database</text>
+  <line x1="330" y1="100" x2="270" y2="68" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a3c)"/>
+  <text x="230" y="254" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">User code reaches the database</text>
+  <text x="230" y="272" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">only through an API server</text>
   <text x="392" y="226" text-anchor="middle" fill="#543edc" style="font-size: 11.5px; font-weight: 700">via the Task SDK</text>
 </svg>
 
@@ -1607,23 +1607,23 @@ label: 7 · Operators & trigger rules
 <DmColumn header="Finished" tone="navy">
 
 <div class="gc-states">
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: green; --fg: #fff">success</span></span><span>it ran and finished without error</span></div>
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: red; --fg: #fff">failed</span></span><span>it raised an error, and no retries are left</span></div>
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: orange; --fg: #080635">upstream_failed</span></span><span>never ran: a parent failed</span></div>
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: pink; --fg: #080635">skipped</span></span><span>never ran, on purpose: a branch took the other arm</span></div>
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: lightgrey; --fg: #080635">removed</span></span><span>the task vanished from the DAG code</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #16a34a; --fg: #fff">success</span></span><span>it ran and finished without error</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #dc2626; --fg: #fff">failed</span></span><span>it raised an error, and no retries are left</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #d97706; --fg: #080635">upstream_failed</span></span><span>never ran: a parent failed</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #db2777; --fg: #fff">skipped</span></span><span>never ran, on purpose: a branch took the other arm</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #475569; --fg: #fff">removed</span></span><span>the task vanished from the DAG code</span></div>
 </div>
 
 </DmColumn>
 <DmColumn header="Not finished yet" tone="violet" divider>
 
 <div class="gc-states">
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: tan; --fg: #080635">scheduled</span><span class="gc-state-pill" style="--c: gray; --fg: #fff">queued</span></span><span>waiting for a free slot, then a worker</span></div>
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: lime; --fg: #080635">running</span></span><span>executing on a worker</span></div>
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: gold; --fg: #080635">up_for_retry</span></span><span>failed, waiting <code>retry_delay</code> for the next try</span></div>
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: mediumpurple; --fg: #fff">deferred</span></span><span>handed to the triggerer, holds no worker slot</span></div>
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: turquoise; --fg: #080635">up_for_reschedule</span></span><span>a sensor in reschedule mode, between pokes</span></div>
-<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #fff; outline: 1.5px dashed #080635; --fg: #080635">awaiting_input</span></span><span>waiting for a human (3.3+)</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #52525b; --fg: #fff">scheduled</span><span class="gc-state-pill" style="--c: #57534e; --fg: #fff">queued</span></span><span>waiting for a free slot, then a worker</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #0891b2; --fg: #fff">running</span></span><span>executing on a worker</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #ca8a04; --fg: #080635">up_for_retry</span></span><span>failed, waiting <code>retry_delay</code> for the next try</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #9333ea; --fg: #fff">deferred</span></span><span>handed to the triggerer, holds no worker slot</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #0284c7; --fg: #fff">up_for_reschedule</span></span><span>a sensor in reschedule mode, between pokes</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #ea580c; --fg: #fff">awaiting_input</span></span><span>waiting for a human (3.3+)</span></div>
 </div>
 
 </DmColumn>
@@ -1634,10 +1634,14 @@ label: 7 · Operators & trigger rules
 </DmBanner>
 
 <!--
-Exercise 5 depends on this slide: half its bugs show up as grey (skipped) instead of red (failed).
+Exercise 5 depends on this slide: half its bugs show up as pink (skipped) instead of red (failed).
 skipped propagates: under all_success, a task whose parent was skipped is skipped as well. A failed
 parent makes its children upstream_failed instead. restarting (a cleared task that was running) is
 rare and left out of the table.
+The chip colours are the Airflow 3.4 UI's own state colours (semantic tokens in the UI bundle:
+success green, failed red, upstream_failed amber, skipped pink, removed slate, scheduled zinc,
+queued stone, running cyan, up_for_retry yellow, deferred purple, up_for_reschedule sky,
+awaiting_input orange). They changed from Airflow 2; recheck after a UI upgrade.
 -->
 
 ---

@@ -21,7 +21,7 @@ Three bugs were hiding in the branch:
 2. 'publish_results' kept the default trigger rule, all_success. A
    branch *skips* the arm it does not take, and a skipped upstream never
    satisfies all_success, so 'publish_results' was skipped on every run.
-   Symptom: the whole tail of the DAG grey, forever. Fix: a trigger rule
+   Symptom: the whole tail of the DAG pink (skipped), forever. Fix: a trigger rule
    that tolerates skips but not failures, none_failed_min_one_success.
 
 3. The callable asked dt.date.today() -- the wall clock of whatever
