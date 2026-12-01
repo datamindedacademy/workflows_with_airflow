@@ -1321,30 +1321,47 @@ label: 7 · Operators & trigger rules
 
 # Some operators come with Airflow. Others are optional, or <span class="dm-accent">custom</span>
 
-<DmColumns class="mt-4" :gap="16">
-<DmColumn header="Standard provider: always there" tone="navy">
+<div class="gc-label">Standard provider: always there <code>airflow.providers.standard.operators</code></div>
 
-`airflow.providers.standard.operators`
+<div class="gc-grid" style="--cols: 5">
+<DmInfoCard icon="i-mdi-console" title="BashOperator" icon-tone="navy">
+Executes a bash command
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-language-python" title="PythonOperator" icon-tone="navy">
+Calls a Python function
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-source-branch" title="BranchPythonOperator" icon-tone="navy">
+Picks the next <code>task_id</code>
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-skip-next-outline" title="ShortCircuitOperator" icon-tone="navy">
+Stops a branch on a condition
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-circle-outline" title="EmptyOperator" icon-tone="navy">
+A no-op join / marker
+</DmInfoCard>
+</div>
 
-- `BashOperator`: executes a bash command
-- `PythonOperator`: calls a Python function
-- `BranchPythonOperator`: picks the next `task_id`
-- `ShortCircuitOperator`: stops a branch on a condition
-- `EmptyOperator`: a no-op join / marker
+<div class="gc-label">Other provider packages</div>
 
-</DmColumn>
-<DmColumn header="Other provider packages" tone="violet" divider>
+<div class="gc-grid" style="--cols: 5">
+<DmInfoCard icon="i-mdi-database-outline" title="SQLExecuteQueryOperator" icon-tone="violet">
+One operator for every SQL backend
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-web" title="HttpOperator" icon-tone="violet">
+Calls an HTTP endpoint
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-server-network-outline" title="SSHOperator" icon-tone="violet">
+Run commands on another server
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-docker" title="DockerOperator" icon-tone="violet">
+Also <code>KubernetesPodOperator</code>
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-dots-horizontal-circle-outline" title="Many more" icon-tone="violet">
+See the <a href="https://airflow.apache.org/docs/apache-airflow-providers/">providers packages listing</a>
+</DmInfoCard>
+</div>
 
-- `SQLExecuteQueryOperator`: one operator for every SQL backend
-- `HttpOperator`
-- `SSHOperator`: run commands on another server
-- `DockerOperator`, `KubernetesPodOperator`
-- Many more in the [providers packages listing](https://airflow.apache.org/docs/apache-airflow-providers/)
-
-</DmColumn>
-</DmColumns>
-
-<DmBanner tone="authentic" icon="i-mdi-history" class="mt-4">
+<DmBanner tone="authentic" icon="i-mdi-history" class="mt-2 gc-tight">
 Airflow 3 moved the built-ins into the <b>standard provider</b> and retired the per-database operators (<code>PostgresOperator</code> → <code>SQLExecuteQueryOperator</code>). Old imports simply fail.
 </DmBanner>
 
@@ -1362,23 +1379,33 @@ label: 7 · Operators & trigger rules
 
 # An operator is a class, and you can read the <span class="dm-accent">source</span>
 
+<DmColumns class="mt-3 code-compare" :gap="16">
+<DmColumn header="In the source" tone="navy" class="col-w1">
+
 ```python
 class BaseOperator(Operator, LoggingMixin, ...):
-    """Abstract base class for all operators."""      # has an execute() method
+    """Abstract base class for all operators."""
+    # has an execute() method
 
-class BashOperator(BaseOperator): ...                 # a plain leaf operator
+class BashOperator(BaseOperator): ...
+# a plain leaf operator
 
 class BaseBranchOperator(BaseOperator, SkipMixin): ...
-class BranchDayOfWeekOperator(BaseBranchOperator): ...  # picks a downstream task_id
+class BranchDayOfWeekOperator(BaseBranchOperator): ...
+# picks a downstream task_id
 ```
 
-<div class="mt-4">
+</DmColumn>
+<DmColumn header="As a hierarchy" tone="violet" divider class="col-w1">
 
-A task is an **instance** of an operator; the operator is a template: missing details, but fit for a purpose. Everything inherits from `BaseOperator` and implements `execute()`.
+<svg class="gc-svg" width="330" height="206" viewBox="0 0 400 250"><g stroke="#543edc" stroke-width="2" fill="none"><path d="M200 50 L200 70 L100 70 L100 90"/><path d="M200 50 L200 70 L300 70 L300 90"/><path d="M300 140 L300 170"/></g><g fill="#543edc"><path d="M94 88 L106 88 L100 98 Z"/><path d="M294 88 L306 88 L300 98 Z"/><path d="M294 168 L306 168 L300 178 Z"/></g><rect x="105.0" y="10" width="190" height="40" rx="9" fill="#080635"/><text x="200" y="28" text-anchor="middle" style="font-size: 13px; font-weight: 700; fill: #fff; font-family: inherit">BaseOperator</text><text x="200" y="43" text-anchor="middle" style="font-size: 10.5px; fill: #fff; opacity: 0.85; font-family: inherit">abstract base: has execute()</text><rect x="15.0" y="100" width="170" height="40" rx="9" fill="#543edc"/><text x="100" y="118" text-anchor="middle" style="font-size: 13px; font-weight: 700; fill: #fff; font-family: inherit">BashOperator</text><text x="100" y="133" text-anchor="middle" style="font-size: 10.5px; fill: #fff; opacity: 0.85; font-family: inherit">a plain leaf operator</text><rect x="210.0" y="100" width="180" height="40" rx="9" fill="#36288f"/><text x="300" y="118" text-anchor="middle" style="font-size: 13px; font-weight: 700; fill: #fff; font-family: inherit">BaseBranchOperator</text><text x="300" y="133" text-anchor="middle" style="font-size: 10.5px; fill: #fff; opacity: 0.85; font-family: inherit">adds SkipMixin</text><rect x="205.0" y="180" width="190" height="40" rx="9" fill="#543edc"/><text x="300" y="198" text-anchor="middle" style="font-size: 13px; font-weight: 700; fill: #fff; font-family: inherit">BranchDayOfWeekOperator</text><text x="300" y="213" text-anchor="middle" style="font-size: 10.5px; fill: #fff; opacity: 0.85; font-family: inherit">picks a downstream task_id</text></svg>
 
-</div>
+</DmColumn>
+</DmColumns>
 
-<DmBanner tone="violet" icon="i-mdi-book-open-page-variant-outline" class="mt-4">
+<p class="mt-4">A task is an <b>instance</b> of an operator; the operator is a template: missing details, but fit for a purpose. Everything inherits from <code>BaseOperator</code> and implements <code>execute()</code>.</p>
+
+<DmBanner tone="violet" icon="i-mdi-book-open-page-variant-outline" class="mt-3 gc-tight" style="width: calc(100% - 56px)">
 Deferred execution ➡ distributed computing. When an operator surprises you, open its class: it is ordinary Python.
 </DmBanner>
 
@@ -1389,13 +1416,21 @@ label: 7 · Operators & trigger rules
 
 # Should you use the most specific operator? Provider <span class="dm-accent">packages?</span>
 
-<div class="mt-4">
+<p class="mt-4 text-lg">Depending on externally defined operators to execute logic creates <b>tight coupling</b> between your orchestration tool and the tasks you want to run. An operator inherently:</p>
 
-Depending on externally defined operators to execute logic creates tight coupling between your orchestration tool and the tasks you want to run: an operator inherently combines orchestration bugs with execution bugs, requires all used components to be compatible, and promotes system lock-in.
-
+<div class="gc-grid gc-grid--lg mt-4" style="--cols: 3">
+<DmInfoCard icon="i-mdi-bug-outline" title="Combines two kinds of bugs" icon-tone="violet">
+Orchestration bugs and execution bugs end up in the same place.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-puzzle-outline" title="Requires compatibility" icon-tone="navy">
+All used components have to be compatible with each other.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-lock-outline" title="Promotes lock-in" icon-tone="violet">
+Your tasks become tied to one system.
+</DmInfoCard>
 </div>
 
-<DmBanner tone="authentic" icon="i-mdi-lightbulb-outline" class="mt-6">
+<DmBanner tone="authentic" icon="i-mdi-lightbulb-outline" class="mt-6 gc-tight">
 Airflow environments should be lean. Standardize on a limited set of operators suited to generic tasks. Containers are a good fit. A task created with <code>HttpOperator</code> could equally run via <code>BashOperator</code> or <code>PythonOperator</code>. Trade-off: atomicity vs. level of abstraction.
 </DmBanner>
 
@@ -1415,34 +1450,30 @@ label: 7 · Operators & trigger rules
 <DmColumns class="mt-2" :gap="16">
 <DmColumn header="Finished" tone="navy">
 
-<table class="dm-table dm-table--dense">
-<tbody>
-<tr><td><code>success</code></td><td>it ran and finished without error</td></tr>
-<tr><td><code>failed</code></td><td>it raised an error, and no retries are left</td></tr>
-<tr><td><code>upstream_failed</code></td><td>never ran: a parent failed</td></tr>
-<tr><td><code>skipped</code></td><td>never ran, on purpose: a branch took the other arm</td></tr>
-<tr><td><code>removed</code></td><td>the task vanished from the DAG code</td></tr>
-</tbody>
-</table>
+<div class="gc-states">
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: green; --fg: #fff">success</span></span><span>it ran and finished without error</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: red; --fg: #fff">failed</span></span><span>it raised an error, and no retries are left</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: orange; --fg: #080635">upstream_failed</span></span><span>never ran: a parent failed</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: pink; --fg: #080635">skipped</span></span><span>never ran, on purpose: a branch took the other arm</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: lightgrey; --fg: #080635">removed</span></span><span>the task vanished from the DAG code</span></div>
+</div>
 
 </DmColumn>
 <DmColumn header="Not finished yet" tone="violet" divider>
 
-<table class="dm-table dm-table--dense">
-<tbody>
-<tr><td><code>scheduled</code>, <code>queued</code></td><td>waiting for a free slot, then a worker</td></tr>
-<tr><td><code>running</code></td><td>executing on a worker</td></tr>
-<tr><td><code>up_for_retry</code></td><td>failed, waiting <code>retry_delay</code> for the next try</td></tr>
-<tr><td><code>deferred</code></td><td>handed to the triggerer, holds no worker slot</td></tr>
-<tr><td><code>up_for_reschedule</code></td><td>a sensor in reschedule mode, between pokes</td></tr>
-<tr><td><code>awaiting_input</code></td><td>waiting for a human (3.3+)</td></tr>
-</tbody>
-</table>
+<div class="gc-states">
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: tan; --fg: #080635">scheduled</span><span class="gc-state-pill" style="--c: gray; --fg: #fff">queued</span></span><span>waiting for a free slot, then a worker</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: lime; --fg: #080635">running</span></span><span>executing on a worker</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: gold; --fg: #080635">up_for_retry</span></span><span>failed, waiting <code>retry_delay</code> for the next try</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: mediumpurple; --fg: #fff">deferred</span></span><span>handed to the triggerer, holds no worker slot</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: turquoise; --fg: #080635">up_for_reschedule</span></span><span>a sensor in reschedule mode, between pokes</span></div>
+<div class="gc-state"><span class="gc-state-pills"><span class="gc-state-pill" style="--c: #fff; outline: 1.5px dashed #080635; --fg: #080635">awaiting_input</span></span><span>waiting for a human (3.3+)</span></div>
+</div>
 
 </DmColumn>
 </DmColumns>
 
-<DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-4">
+<DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-3 gc-tight">
 <b>Skipped is not failed.</b> A run whose last tasks are all <code>success</code> or <code>skipped</code> succeeds. But under the default rule a skipped parent skips its children too, so a join after a branch needs a different trigger rule.
 </DmBanner>
 
@@ -1460,27 +1491,41 @@ label: 7 · Operators & trigger rules
 
 # Trigger rules: customize when to trigger a <span class="dm-accent">task</span>
 
-<div class="mt-2">
+<p class="mt-2">Optional argument on every operator. By default a task starts once all of its upstream tasks completed successfully, but some scenarios need a different rule.</p>
 
-Optional argument on every operator. By default a task starts once all of its upstream tasks completed successfully, but some scenarios need a different rule.
-
+<div class="gc-grid gc-tight-grid mt-3" style="--cols: 3">
+<DmInfoCard icon="i-mdi-check-circle-outline" title="all_success (default)" icon-tone="navy">
+All parents have succeeded
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-close-circle-outline" title="all_failed" icon-tone="violet">
+All parents are in a <code>failed</code> or <code>upstream_failed</code> state
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-flag-checkered" title="all_done" icon-tone="navy">
+All parents are done with their execution, whatever the outcome
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-alert-circle-outline" title="one_failed" icon-tone="violet">
+Fires as soon as at least one parent has failed; does not wait for the rest
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-check-decagram-outline" title="one_success" icon-tone="navy">
+Fires as soon as at least one parent succeeds; does not wait for the rest
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-shield-check-outline" title="none_failed" icon-tone="violet">
+No parent failed, i.e. all parents succeeded or were skipped
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-source-merge" title="none_failed_min_one_success" icon-tone="navy">
+No parent failed and at least one succeeded: the rule for joining a branch
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-skip-forward-outline" title="none_skipped" icon-tone="violet">
+No parent is in a <code>skipped</code> state
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-infinity" title="always" icon-tone="navy">
+Dependencies are just for show: trigger at will
+</DmInfoCard>
 </div>
 
-<table class="dm-table dm-table--dense mt-4">
-<tbody>
-<tr><td><code>all_success</code></td><td><b>(default)</b> all parents have succeeded</td></tr>
-<tr><td><code>all_failed</code></td><td>all parents are in a <code>failed</code> or <code>upstream_failed</code> state</td></tr>
-<tr><td><code>all_done</code></td><td>all parents are done with their execution, whatever the outcome</td></tr>
-<tr><td><code>one_failed</code></td><td>fires as soon as at least one parent has failed; does not wait for the rest</td></tr>
-<tr><td><code>one_success</code></td><td>fires as soon as at least one parent succeeds; does not wait for the rest</td></tr>
-<tr><td><code>none_failed</code></td><td>no parent failed, i.e. all parents succeeded or were skipped</td></tr>
-<tr><td><code>none_failed_min_one_success</code></td><td>no parent failed and at least one succeeded: the rule for joining a branch</td></tr>
-<tr><td><code>none_skipped</code></td><td>no parent is in a <code>skipped</code> state</td></tr>
-<tr><td><code>always</code></td><td>dependencies are just for show: trigger at will</td></tr>
-</tbody>
-</table>
-
-<p class="mt-4 text-lg">❤️ Type safety? → <code>from airflow.sdk import TriggerRule</code>, then <code>TriggerRule.ALL_DONE</code>.</p>
+<DmBanner tone="violet" icon="i-mdi-shield-check-outline" class="mt-3 gc-tight">
+Want type safety? Use <code>from airflow.sdk import TriggerRule</code>, then <code>TriggerRule.ALL_DONE</code>.
+</DmBanner>
 
 <!--
 If you like type safety, replace the strings with class attributes from
@@ -1496,7 +1541,7 @@ label: 7 · Operators & trigger rules
 
 # Retries, timeouts and telling someone it <span class="dm-accent">broke</span>
 
-<DmColumns class="mt-4" :gap="16">
+<DmColumns class="mt-3 code-compare" :gap="16">
 <DmColumn tone="plain" class="col-w1">
 
 ```python
@@ -1521,17 +1566,27 @@ with DAG(
 ```
 
 </DmColumn>
-<DmColumn tone="plain" divider class="col-w1">
+<DmColumn tone="plain" class="col-w1">
 
-- **`retries`**: safe precisely because the task is idempotent. Transient network blips are the common case
-- **`retry_exponential_backoff`**: `2.0` doubles the wait each try. Stop hammering a struggling service
-- **`execution_timeout`**: without it, a hung task waits forever and holds its slot
-- **Notifiers**: `on_failure_callback` takes a notifier object: SMTP, Slack, PagerDuty, … They replace `email_on_failure`
+<div class="gc-grid" style="--cols: 2">
+<DmInfoCard icon="i-mdi-restart" title="retries" icon-tone="navy">
+Safe precisely because the task is idempotent. Transient network blips are the common case.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-trending-up" title="retry_exponential_backoff" icon-tone="violet">
+<code>2.0</code> doubles the wait each try. Stop hammering a struggling service.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-timer-sand" title="execution_timeout" icon-tone="violet">
+Without it, a hung task waits forever and holds its slot.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-bell-ring-outline" title="Notifiers" icon-tone="navy">
+<code>on_failure_callback</code> takes a notifier object: SMTP, Slack, PagerDuty, ... They replace <code>email_on_failure</code>.
+</DmInfoCard>
+</div>
 
 </DmColumn>
 </DmColumns>
 
-<DmBanner tone="authentic" icon="i-mdi-bell-alert-outline" class="mt-4">
+<DmBanner tone="authentic" icon="i-mdi-bell-alert-outline" class="mt-3 gc-tight">
 A DAG nobody is alerted about is a DAG nobody notices has been failing for three weeks.
 </DmBanner>
 
@@ -1618,9 +1673,13 @@ WHERE dt BETWEEN
 </DmColumn>
 </DmColumns>
 
-<DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-6">
-Mixing languages in one file also costs you syntax highlighting, autocompletion, and scheduler CPU on meaningless compute.
-</DmBanner>
+<p class="mt-5 mb-3 font-bold" style="color: var(--dm-premium)">Mixing languages in one file also costs you:</p>
+
+<div class="gc-pills">
+<div class="gc-pill"><span class="gc-pill-icon"><div class="i-mdi-format-color-highlight" /></span>Syntax highlighting</div>
+<div class="gc-pill"><span class="gc-pill-icon"><div class="i-mdi-form-textbox" /></span>Autocompletion</div>
+<div class="gc-pill"><span class="gc-pill-icon"><div class="i-mdi-cpu-64-bit" /></span>Scheduler CPU <small>on meaningless compute</small></div>
+</div>
 
 ---
 layout: default
@@ -1629,7 +1688,7 @@ label: 8 · Templating
 
 # Jinja templates defer the value until <span class="dm-accent">execution</span> time
 
-<DmColumns class="mt-4" :gap="16">
+<DmColumns class="mt-2 code-compare" :gap="16">
 <DmColumn header="dags/sql/daily_revenue.sql" tone="navy">
 
 ```sql
@@ -1665,7 +1724,9 @@ with DAG(
 </DmColumn>
 </DmColumns>
 
-<p class="mt-4">This is what makes a DAG <b>idempotent</b>: rerun Saturday's run on Monday and it still reports on Saturday.</p>
+<DmBanner tone="violet" icon="i-mdi-replay" class="mt-3 gc-tight" style="width: calc(100% - 56px)">
+This is what makes a DAG <b>idempotent</b>: rerun Saturday's run on Monday and it still reports on Saturday.
+</DmBanner>
 
 <!--
 Jinja templates delay reading a value until task execution: {{ var.value.<variable_name> }}.
@@ -1734,8 +1795,10 @@ label: 9 · Cross-DAG dependencies
 
 <p class="mt-2">You cannot create a direct dependency between tasks in two different DAGs. Mimic the dependency, in either direction:</p>
 
-<DmColumns class="mt-4" :gap="16">
+<DmColumns class="mt-2 code-compare" :gap="16">
 <DmColumn header="Pull: ExternalTaskSensor" tone="navy">
+
+<svg class="gc-svg" width="320" height="50" viewBox="0 0 400 62"><rect x="0" y="8" width="150" height="46" rx="10" fill="#543edc"/><text x="75.0" y="28" text-anchor="middle" style="font-size: 12.5px; font-weight: 700; fill: #fff; font-family: inherit">ExternalTaskSensor</text><text x="75.0" y="43" text-anchor="middle" style="font-size: 10.5px; fill: #fff; opacity: 0.85; font-family: inherit">DAG: reporting</text><rect x="250" y="8" width="150" height="46" rx="10" fill="#080635"/><text x="325.0" y="28" text-anchor="middle" style="font-size: 12.5px; font-weight: 700; fill: #fff; font-family: inherit">store</text><text x="325.0" y="43" text-anchor="middle" style="font-size: 10.5px; fill: #fff; opacity: 0.85; font-family: inherit">DAG: ingest</text><path d="M152 31 L240 31" stroke="#fc6b51" stroke-width="2.5" fill="none"/><path d="M242 31 L230 25 L230 37 Z" fill="#fc6b51"/><text x="200" y="22" text-anchor="middle" style="font-size: 11px; font-weight: 700; fill: #080635; font-family: inherit">waits for</text></svg>
 
 ```python
 from airflow.providers.standard.sensors \
@@ -1752,6 +1815,8 @@ Waits for the run with the **same logical date**; shift it with `execution_delta
 
 </DmColumn>
 <DmColumn header="Push: TriggerDagRunOperator" tone="violet" divider>
+
+<svg class="gc-svg" width="320" height="50" viewBox="0 0 400 62"><rect x="0" y="8" width="150" height="46" rx="10" fill="#543edc"/><text x="75.0" y="28" text-anchor="middle" style="font-size: 12.5px; font-weight: 700; fill: #fff; font-family: inherit">TriggerDagRunOperator</text><text x="75.0" y="43" text-anchor="middle" style="font-size: 10.5px; fill: #fff; opacity: 0.85; font-family: inherit">DAG: parent</text><rect x="250" y="8" width="150" height="46" rx="10" fill="#080635"/><text x="325.0" y="28" text-anchor="middle" style="font-size: 12.5px; font-weight: 700; fill: #fff; font-family: inherit">child</text><text x="325.0" y="43" text-anchor="middle" style="font-size: 10.5px; fill: #fff; opacity: 0.85; font-family: inherit">DAG: child</text><path d="M152 31 L240 31" stroke="#fc6b51" stroke-width="2.5" fill="none"/><path d="M242 31 L230 25 L230 37 Z" fill="#fc6b51"/><text x="200" y="22" text-anchor="middle" style="font-size: 11px; font-weight: 700; fill: #080635; font-family: inherit">starts</text></svg>
 
 ```python
 from airflow.providers.standard.operators \
@@ -1770,7 +1835,9 @@ With `wait_for_completion`, this task ends when the child does.
 </DmColumn>
 </DmColumns>
 
-<p class="mt-4">Both couple two DAGs by <b>schedule</b>. Assets (section 5) couple them by <b>data</b> instead, and are usually the better answer.</p>
+<DmBanner tone="authentic" icon="i-mdi-graph-outline" class="mt-3 gc-tight" style="width: calc(100% - 56px)">
+Both couple two DAGs by <b>schedule</b>. Assets (section 5) couple them by <b>data</b> instead, and are usually the better answer.
+</DmBanner>
 
 <!--
 TaskSensor is a pull system (you're waiting for something to finish); it needs the external dag_id
@@ -1840,17 +1907,19 @@ label: 10 · Sharing data & configuration
 
 # Sharing <span class="dm-accent">data</span> between tasks
 
-<div class="mt-4">
+<div class="gc-quote mt-4">From the Airflow docs on operators: "in general, if two operators need to share information, like a filename or small amount of data, you should consider combining them into a single operator."</div>
 
-From the Airflow docs on operators: "in general, if two operators need to share information, like a filename or small amount of data, you should consider combining them into a single operator."
-
+<div class="gc-grid gc-grid--lg mt-6" style="--cols: 3; grid-auto-rows: 250px">
+<DmInfoCard icon="i-mdi-merge" title="Combine the operators" icon-tone="navy">
+The first option from the docs: one operator, no data to hand over.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-swap-horizontal" title="XCom, if there is no other way" icon-tone="violet">
+Stored in the metadata database and serialized as JSON. Keep it small, and stick to values that serialize cleanly (strings, numbers, lists, dicts, dates).
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-cloud-upload-outline" title="External storage" icon-tone="navy">
+Most of the time, pass data between tasks via an external storage mechanism, like cloud blob storage.
+</DmInfoCard>
 </div>
-
-<DmBanner tone="authentic" icon="i-mdi-thought-bubble-outline" class="mt-6">
-🤔 If there's no other way, use the XCom mechanism. Note it's stored in the metadata database and serialized as JSON. Keep it small, and stick to values that serialize cleanly (strings, numbers, lists, dicts, dates).
-</DmBanner>
-
-<p class="mt-4">💡 Most of the time, pass data between tasks via an external storage mechanism, like cloud blob storage.</p>
 
 <!--
 Lots of examples: https://big-data-demystified.ninja/2020/04/15/airflow-xcoms-example-airflow-demystified/
@@ -1866,18 +1935,26 @@ label: 10 · Sharing data & configuration
 
 # Variables and connections: runtime-dependent, <span class="dm-accent">global</span> configuration
 
-<DmBanner tone="authentic" icon="i-mdi-alert-outline">
+<DmBanner tone="authentic" icon="i-mdi-alert-outline" class="gc-tight">
 Do not use them to pass data from one task to another. Use XComs instead, or better, store data externally.
 </DmBanner>
 
-<table class="dm-table mt-4">
-<thead><tr><th></th><th>Metastore DB</th><th>Environment variables</th><th>Secrets backend</th></tr></thead>
-<tbody>
-<tr><td><b>Create / read / update / delete</b></td><td>Web UI, CLI, programmatically</td><td><code>export AIRFLOW_VAR_FOO=BAR</code></td><td>Depends on backend</td></tr>
-<tr><td><b>Priority</b></td><td>3</td><td>2</td><td>1</td></tr>
-<tr><td><b>Notes</b></td><td>&nbsp;</td><td>Won't show in the UI</td><td>Won't show in the UI; also works for config settings via the <code>_secret</code> suffix</td></tr>
-</tbody>
-</table>
+<div class="gc-grid gc-grid--lg mt-4" style="--cols: 3">
+<DmInfoCard icon="i-mdi-shield-key-outline" title="Secrets backend" icon-tone="navy">
+<span class="gc-chip">Priority 1</span><br/>
+Create / read / update / delete: depends on backend.<br/>
+Won't show in the UI; also works for config settings via the <code>_secret</code> suffix.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-variable" title="Environment variables">
+<span class="gc-chip">Priority 2</span><br/>
+Create / read / update / delete: <code>export AIRFLOW_VAR_FOO=BAR</code><br/>
+Won't show in the UI.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-database-outline" title="Metastore DB" icon-tone="navy">
+<span class="gc-chip">Priority 3</span><br/>
+Create / read / update / delete: Web UI, CLI, programmatically.
+</DmInfoCard>
+</div>
 
 <!--
 Web UI: Admin -> Variables (user-defined, e.g. {env: pro}, available to all DAG files; keywords
@@ -1901,7 +1978,7 @@ label: 10 · Sharing data & configuration
 
 # Hooks: the Python client behind a <span class="dm-accent">connection</span>
 
-<DmColumns class="mt-4" :gap="16">
+<DmColumns class="mt-3 code-compare" :gap="16">
 <DmColumn tone="plain" class="col-w1">
 
 ```python
@@ -1920,16 +1997,24 @@ def record_sales(params):
 ```
 
 </DmColumn>
-<DmColumn tone="plain" divider class="col-w1">
+<DmColumn tone="plain" class="col-w1">
 
-- A **connection** stores where and how to log in, under a `conn_id`: UI, CLI, an `AIRFLOW_CONN_<ID>` variable or a secrets backend
-- A **hook** looks the connection up at run time and hands you a ready client: `run`, `get_records`, `get_first`, `get_df`, or `get_conn()` for the raw driver
-- **Operators** use hooks inside: `SQLExecuteQueryOperator` is a hook plus a SQL string. No operator fits? Call a hook from your own Python task
+<div class="gc-grid gc-tight-grid gc-hooks" style="--cols: 1">
+<DmInfoCard icon="i-mdi-key-outline" title="Connection" icon-tone="navy">
+Stores where and how to log in, under a <code>conn_id</code>: UI, CLI, an <code>AIRFLOW_CONN_&lt;ID&gt;</code> variable or a secrets backend.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-power-plug-outline" title="Hook" icon-tone="violet">
+Looks the connection up at run time and hands you a ready client: <code>run</code>, <code>get_records</code>, <code>get_first</code>, <code>get_df</code>, or <code>get_conn()</code> for the raw driver.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-cog-outline" title="Operators" icon-tone="navy">
+Use hooks inside: <code>SQLExecuteQueryOperator</code> is a hook plus a SQL string. No operator fits? Call a hook from your own Python task.
+</DmInfoCard>
+</div>
 
 </DmColumn>
 </DmColumns>
 
-<DmBanner tone="violet" icon="i-mdi-shield-key-outline" class="mt-4">
+<DmBanner tone="violet" icon="i-mdi-shield-key-outline" class="mt-3 gc-tight">
 The password never appears in the DAG file, in git, or in the UI's Code tab. Rotate it in one place and every DAG picks it up.
 </DmBanner>
 
