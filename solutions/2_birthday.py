@@ -14,17 +14,15 @@ regardless of `start_date` -- it does not run on the anniversary of
 MY_NAME = "Barack Obama"
 MY_BIRTHDAY = pendulum.datetime(1961, 8, 4, tz="Pacific/Honolulu")
 
-dag = DAG(
+with DAG(
     dag_id="solution_2_happy_birthday_v1",
     description="Wishes you a happy birthday",
     default_args={"owner": "Airflow"},
     schedule="0 0 4 8 *",
     start_date=MY_BIRTHDAY,
     catchup=False,
-)
-
-birthday_greeting = BashOperator(
-    task_id="send_wishes",
-    dag=dag,
-    bash_command=f"echo 'Happy birthday, {MY_NAME}!'",
-)
+):
+    birthday_greeting = BashOperator(
+        task_id="send_wishes",
+        bash_command=f"echo 'Happy birthday, {MY_NAME}!'",
+    )

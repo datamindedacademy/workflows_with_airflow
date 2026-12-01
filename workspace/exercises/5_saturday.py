@@ -7,7 +7,7 @@ from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.operators.python import BranchPythonOperator
 
 """
-Exercise 4: Catchup & backfills
+Exercise 5: Catchup & backfills
 
 Every day we ingest and clean data. On Saturdays we also run an
 aggregation. A colleague already built the branch for this, but the DAG
@@ -16,7 +16,9 @@ is not working correctly. Do you see what's wrong?
 You'll practice: `catchup=True`, backfill windows, and telling the DAG's
 logical/execution date apart from wall-clock `datetime.now()` -- the
 same distinction exercise 3's Jinja template relied on, except this time
-nothing reminds you to use it.
+nothing reminds you to use it. Along the way you'll also use branching
+and trigger rules: what a branch does to the arm it does not take, and
+which trigger rule lets the tasks after the branch still run.
 
 There are three separate problems. Fix them one at a time and re-run:
 each fix will reveal the next.
@@ -34,24 +36,10 @@ BONUS: which of the three problems would you never have noticed if you
 had only ever triggered this DAG manually?
 """
 
-dag = DAG(
-    dag_id="4_aggregate_on_saturday",
-    description="On saturdays we run aggregations",
-    default_args={"owner": "Airflow"},
-    schedule="@daily",
-    # UTC on purpose: keeps "which weekday is this run?" simple in this exercise.
-    # (The solution explains what changes with a local timezone.)
-    start_date=pendulum.datetime(2026, 1, 1, tz="UTC"),
-    end_date=pendulum.datetime(2026, 1, 15, tz="UTC"),
-    catchup=True,
-    max_active_runs=3,
-)
-
 
 def create_task(name):
     return BashOperator(
         task_id=name,
-        dag=dag,
         bash_command=f"echo '{name} done'",
     )
 
@@ -63,17 +51,28 @@ def pick_branch():
     return "skip_aggregation_task"
 
 
-ingestion_task = create_task("ingestion")
-cleaning_task = create_task("cleaning")
-aggregation_task = create_task("aggregation")
-skip_aggregation_task = EmptyOperator(task_id="skip_aggregation", dag=dag)
-publish_results = EmptyOperator(task_id="publish_results", dag=dag)
+with DAG(
+    dag_id="5_aggregate_on_saturday",
+    description="On saturdays we run aggregations",
+    default_args={"owner": "Airflow"},
+    schedule="@daily",
+    # UTC on purpose: keeps "which weekday is this run?" simple in this exercise.
+    # (The solution explains what changes with a local timezone.)
+    start_date=pendulum.datetime(2026, 1, 1, tz="UTC"),
+    end_date=pendulum.datetime(2026, 1, 15, tz="UTC"),
+    catchup=True,
+    max_active_runs=3,
+):
+    ingestion_task = create_task("ingestion")
+    cleaning_task = create_task("cleaning")
+    aggregation_task = create_task("aggregation")
+    skip_aggregation_task = EmptyOperator(task_id="skip_aggregation")
+    publish_results = EmptyOperator(task_id="publish_results")
 
-is_it_saturday = BranchPythonOperator(
-    task_id="is_it_saturday",
-    dag=dag,
-    python_callable=pick_branch,
-)
+    is_it_saturday = BranchPythonOperator(
+        task_id="is_it_saturday",
+        python_callable=pick_branch,
+    )
 
-ingestion_task >> cleaning_task >> is_it_saturday
-is_it_saturday >> [aggregation_task, skip_aggregation_task] >> publish_results
+    ingestion_task >> cleaning_task >> is_it_saturday
+    is_it_saturday >> [aggregation_task, skip_aggregation_task] >> publish_results

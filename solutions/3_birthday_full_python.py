@@ -22,16 +22,6 @@ MY_NAME = "Barack Obama"
 MY_BIRTHDAY = datetime(year=1961, month=8, day=4, tz="Pacific/Honolulu")
 
 
-dag = DAG(
-    dag_id="solution_3_happy_birthday_python_v3",
-    description="Wishes you a happy birthday",
-    default_args={"owner": "Airflow"},
-    schedule="0 0 4 8 *",
-    start_date=MY_BIRTHDAY,
-    catchup=False,
-)
-
-
 def years_today(name, dag, data_interval_end):
     """Prints how old you are at this moment"""
     run_date = data_interval_end.in_timezone(dag.timezone)
@@ -40,9 +30,16 @@ def years_today(name, dag, data_interval_end):
     return "Done!"
 
 
-birthday_greeting = PythonOperator(
-    task_id="send_wishes",
-    dag=dag,
-    python_callable=years_today,
-    op_args=[MY_NAME],
-)
+with DAG(
+    dag_id="solution_3_happy_birthday_python_v3",
+    description="Wishes you a happy birthday",
+    default_args={"owner": "Airflow"},
+    schedule="0 0 4 8 *",
+    start_date=MY_BIRTHDAY,
+    catchup=False,
+):
+    birthday_greeting = PythonOperator(
+        task_id="send_wishes",
+        python_callable=years_today,
+        op_args=[MY_NAME],
+    )

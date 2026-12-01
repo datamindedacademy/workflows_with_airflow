@@ -12,7 +12,7 @@ successful (we don't want to generate a report on incomplete data).
 
 You'll practice: `ExternalTaskSensor`, and why two DAGs' schedules and
 start_dates need to line up for the sensor to ever find the run it's
-waiting for -- the same schedule-alignment idea from exercise 4, now
+waiting for -- the same schedule-alignment idea from exercise 5, now
 applied across two DAGs instead of one.
 
 However, the sensor is not working correctly. Do you see what's wrong?

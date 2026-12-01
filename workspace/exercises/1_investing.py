@@ -20,15 +20,6 @@ workspace/mount/data/investment.csv.
 Can you figure out why, and how to fix it?
 """
 
-dag = DAG(
-    dag_id="1_investment_analysis",
-    description="Analyze investment data",
-    default_args={"owner": "Airflow"},
-    schedule="@once",
-    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
-    catchup=False,
-)
-
 
 def load_data():
     from io import BytesIO
@@ -63,7 +54,14 @@ def store_results(df):
     df.to_csv("/opt/airflow/data/investment.csv")
 
 
-with dag:
+with DAG(
+    dag_id="1_investment_analysis",
+    description="Analyze investment data",
+    default_args={"owner": "Airflow"},
+    schedule="@once",
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    catchup=False,
+):
     df_investment = load_data()
     results = run_analysis(df_investment)
     store_results(results)

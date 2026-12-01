@@ -19,15 +19,6 @@ the run. Never write task output into the DAGs folder: that folder is
 the DAG bundle Airflow parses and versions, not a place for data.
 """
 
-dag = DAG(
-    dag_id="solution_1_investment_analysis",
-    description="Analyze investment data",
-    default_args={"owner": "Airflow"},
-    schedule="@once",
-    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
-    catchup=False,
-)
-
 
 def load_data():
     from io import BytesIO
@@ -71,6 +62,13 @@ def pipeline():
     store_results(results)
 
 
-with dag:
+with DAG(
+    dag_id="solution_1_investment_analysis",
+    description="Analyze investment data",
+    default_args={"owner": "Airflow"},
+    schedule="@once",
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    catchup=False,
+):
     # No pipeline code is executed during DAG parsing
     PythonOperator(task_id="analyze_investment_data", python_callable=pipeline)

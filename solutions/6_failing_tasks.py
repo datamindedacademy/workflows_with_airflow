@@ -12,20 +12,10 @@ longer blocks the whole right-hand side -- `ALL_DONE` fires regardless
 of whether upstream tasks succeeded or failed.
 """
 
-dag = DAG(
-    dag_id="solution_6_failing_tasks",
-    description="failing tasks",
-    default_args={"owner": "Airflow"},
-    schedule="@daily",
-    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
-    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
-)
-
 
 def create_task(idx, trigger_rule=TriggerRule.ALL_SUCCESS):
     return BashOperator(
         task_id=f"task_{idx}",
-        dag=dag,
         bash_command=f"echo 'task_{idx} done'",
         trigger_rule=trigger_rule,
     )
@@ -34,23 +24,29 @@ def create_task(idx, trigger_rule=TriggerRule.ALL_SUCCESS):
 def failing_task(idx):
     return BashOperator(
         task_id=f"task_{idx}",
-        dag=dag,
         bash_command=f"echo 'task_{idx} failed'; exit -1",
     )
 
 
-left = [create_task(x) for x in "abc"]
-left.append(failing_task("d"))
+with DAG(
+    dag_id="solution_6_failing_tasks",
+    description="failing tasks",
+    default_args={"owner": "Airflow"},
+    schedule="@daily",
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
+):
+    left = [create_task(x) for x in "abc"]
+    left.append(failing_task("d"))
 
-use_dummy = True
-if use_dummy:
-    dummy = EmptyOperator(
-        task_id="join",
-        dag=dag,
-        trigger_rule=TriggerRule.ALL_DONE,
-    )
-    right = [create_task(x) for x in "efgh"]
-    left >> dummy >> right
-else:
-    right = [create_task(x, trigger_rule=TriggerRule.ALL_DONE) for x in "efgh"]
-    cross_downstream(from_tasks=left, to_tasks=right)
+    use_dummy = True
+    if use_dummy:
+        dummy = EmptyOperator(
+            task_id="join",
+            trigger_rule=TriggerRule.ALL_DONE,
+        )
+        right = [create_task(x) for x in "efgh"]
+        left >> dummy >> right
+    else:
+        right = [create_task(x, trigger_rule=TriggerRule.ALL_DONE) for x in "efgh"]
+        cross_downstream(from_tasks=left, to_tasks=right)

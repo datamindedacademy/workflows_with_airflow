@@ -11,7 +11,8 @@ mapping. The number of regions is determined at runtime, not hardcoded!
 Key concepts:
 1. DAG() context manager instead of @dag decorator
 2. PythonOperator with .expand() for dynamic mapping
-3. Explicit xcom_push() and xcom_pull() for data passing
+3. Return values are pushed to XCom automatically and pulled via
+   `.output` (the same mechanism as ti.xcom_push()/ti.xcom_pull())
 4. op_args/op_kwargs expansion for dynamic inputs
 """
 

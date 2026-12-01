@@ -15,17 +15,15 @@ MY_NAME = ...
 # Timezone-aware, e.g. pendulum.datetime(1990, 5, 17, tz="Europe/Brussels")
 MY_BIRTHDAY = pendulum.datetime(...)
 
-dag = DAG(
+with DAG(
     dag_id="2_happy_birthday_v1",
     description="Wishes you a happy birthday",
     default_args={"owner": "Airflow"},
     schedule="@yearly",
     start_date=...,
     catchup=False
-)
-
-birthday_greeting = BashOperator(
-    task_id="send_wishes",
-    dag=dag,
-    bash_command=f"echo 'Happy birthday, {MY_NAME}!'",
-)
+):
+    birthday_greeting = BashOperator(
+        task_id="send_wishes",
+        bash_command=f"echo 'Happy birthday, {MY_NAME}!'",
+    )

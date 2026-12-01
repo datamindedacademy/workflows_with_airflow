@@ -7,7 +7,7 @@ from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.operators.python import BranchPythonOperator
 
 """
-Exercise 4 solution: Catchup & backfills
+Exercise 5 solution: Catchup & backfills
 
 Three bugs were hiding in the branch:
 
@@ -60,23 +60,10 @@ Two more branch pitfalls worth knowing, not present in this exercise:
   flag is protecting you from.
 """
 
-dag = DAG(
-    dag_id="solution_4_aggregate_on_saturday",
-    description="On saturdays we run aggregations",
-    default_args={"owner": "Airflow"},
-    schedule="@daily",
-    # UTC on purpose: see "Why this DAG is in UTC" above.
-    start_date=pendulum.datetime(2026, 1, 1, tz="UTC"),
-    end_date=pendulum.datetime(2026, 1, 15, tz="UTC"),
-    catchup=True,
-    max_active_runs=3,
-)
-
 
 def create_task(name):
     return BashOperator(
         task_id=name,
-        dag=dag,
         bash_command=f"echo '{name} done'",
     )
 
@@ -88,21 +75,30 @@ def pick_branch(data_interval_start):
     return "skip_aggregation"
 
 
-ingestion_task = create_task("ingestion")
-cleaning_task = create_task("cleaning")
-aggregation_task = create_task("aggregation")
-skip_aggregation_task = EmptyOperator(task_id="skip_aggregation", dag=dag)
-publish_results = EmptyOperator(
-    task_id="publish_results",
-    dag=dag,
-    trigger_rule="none_failed_min_one_success",
-)
+with DAG(
+    dag_id="solution_5_aggregate_on_saturday",
+    description="On saturdays we run aggregations",
+    default_args={"owner": "Airflow"},
+    schedule="@daily",
+    # UTC on purpose: see "Why this DAG is in UTC" above.
+    start_date=pendulum.datetime(2026, 1, 1, tz="UTC"),
+    end_date=pendulum.datetime(2026, 1, 15, tz="UTC"),
+    catchup=True,
+    max_active_runs=3,
+):
+    ingestion_task = create_task("ingestion")
+    cleaning_task = create_task("cleaning")
+    aggregation_task = create_task("aggregation")
+    skip_aggregation_task = EmptyOperator(task_id="skip_aggregation")
+    publish_results = EmptyOperator(
+        task_id="publish_results",
+        trigger_rule="none_failed_min_one_success",
+    )
 
-is_it_saturday = BranchPythonOperator(
-    task_id="is_it_saturday",
-    dag=dag,
-    python_callable=pick_branch,
-)
+    is_it_saturday = BranchPythonOperator(
+        task_id="is_it_saturday",
+        python_callable=pick_branch,
+    )
 
-ingestion_task >> cleaning_task >> is_it_saturday
-is_it_saturday >> [aggregation_task, skip_aggregation_task] >> publish_results
+    ingestion_task >> cleaning_task >> is_it_saturday
+    is_it_saturday >> [aggregation_task, skip_aggregation_task] >> publish_results

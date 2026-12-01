@@ -12,15 +12,6 @@ task, so downstream work only runs when at least one upstream task
 succeeded -- not when every upstream task failed.
 """
 
-dag = DAG(
-    dag_id="solution_6_failing_tasks_bonus",
-    description="failing tasks",
-    default_args={"owner": "Airflow"},
-    schedule="@daily",
-    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
-    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
-)
-
 
 def create_task(idx, trigger_rule=TriggerRule.ALL_SUCCESS):
     return BashOperator(
@@ -52,7 +43,14 @@ def at_least_one_success(group_id):
     return tg
 
 
-with dag:
+with DAG(
+    dag_id="solution_6_failing_tasks_bonus",
+    description="failing tasks",
+    default_args={"owner": "Airflow"},
+    schedule="@daily",
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
+):
     left = [create_task(x) for x in "abc"]
     left.append(failing_task("d"))
     right = [create_task(x) for x in "efgh"]

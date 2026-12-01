@@ -31,17 +31,6 @@ default_args = {
     "retry_delay": dt.timedelta(minutes=1),
 }
 
-dag = DAG(
-    dag_id="7_ignoring_failure",
-    description="Many tasks in parallel",
-    default_args=default_args,
-    schedule="@daily",
-    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
-    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
-    max_active_runs=3,
-    catchup=True
-)
-
 
 def fail_on_odd_try(ti):
     print("ti:", ti)
@@ -50,28 +39,36 @@ def fail_on_odd_try(ti):
         raise Exception(f"Failing on odd try number: {try_number}")
 
 
-dummies = [
-    PythonOperator(task_id="task2", dag=dag, python_callable=fail_on_odd_try) if n == 2
-    else EmptyOperator(task_id=f"task{n}", dag=dag)
-    for n in range(7)
-]
-
 def split():
     index = 1 + int(random.random() > .5)
     return dummies[index].task_id
 
-branch = BranchPythonOperator(
-    task_id="branch_at_random",
-    dag=dag,
-    python_callable=split,
-)
 
-dummies[0] >> branch >> [dummies[1], dummies[2]]
+with DAG(
+    dag_id="7_ignoring_failure",
+    description="Many tasks in parallel",
+    default_args=default_args,
+    schedule="@daily",
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
+    max_active_runs=3,
+    catchup=True
+):
+    dummies = [
+        PythonOperator(task_id="task2", python_callable=fail_on_odd_try) if n == 2
+        else EmptyOperator(task_id=f"task{n}")
+        for n in range(7)
+    ]
 
-dummies[1] >> dummies[3]
-dummies[2] >> dummies[4]
+    branch = BranchPythonOperator(
+        task_id="branch_at_random",
+        python_callable=split,
+    )
 
-# Dummies[5] recombines the 2 branches. However, we don't want it skipped.
-[dummies[3], dummies[4]] >> dummies[5] >> dummies[6]
+    dummies[0] >> branch >> [dummies[1], dummies[2]]
 
+    dummies[1] >> dummies[3]
+    dummies[2] >> dummies[4]
 
+    # Dummies[5] recombines the 2 branches. However, we don't want it skipped.
+    [dummies[3], dummies[4]] >> dummies[5] >> dummies[6]

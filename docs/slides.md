@@ -98,7 +98,7 @@ label: 1 · Orchestration
 
 <div class="mt-4">
 
-A workflow scheduler for batch jobs, originally built at Airbnb, now mostly maintained by Astronomer. **Airflow 3** is the current major version — this course runs 3.4.
+A workflow scheduler for batch jobs, originally built at Airbnb, now mostly maintained by Astronomer. **Airflow 3** is the current major version, and this course runs 3.4.
 
 </div>
 
@@ -156,7 +156,7 @@ Open-source, container-native workflow engine as a Kubernetes CRD.
 </DmCard>
 </template>
 
-<p class="mt-6 text-center">Airflow 3 closed much of this gap — <b>Assets</b> answer software-defined assets, and the <b>Task SDK</b> answers the developer-experience critique. Also worth knowing: Kestra, Temporal, Flyte.</p>
+<p class="mt-6 text-center">Airflow 3 closed much of this gap: <b>Assets</b> answer software-defined assets, and the <b>Task SDK</b> answers the developer-experience critique. Also worth knowing: Kestra, Temporal, Flyte.</p>
 
 ---
 layout: statement
@@ -235,7 +235,7 @@ label: 1 · Orchestration
 <DmColumn tone="plain">
 
 - **Steps**, in a defined **order**
-- A **graph**: entities with relationships — nodes & edges
+- A **graph**: entities with relationships (nodes & edges)
 - **Direction** between the nodes
 
 </DmColumn>
@@ -282,7 +282,7 @@ label: 1 · Orchestration
 - Create a PDF
 - Execute SQL on Snowflake
 - Send an email
-- Call GPT-4
+- Call an LLM
 - Run a Docker container
 - Join 2 parquet tables and aggregate
 
@@ -324,15 +324,15 @@ label: 2 · Architecture
 <DmColumns class="mt-6" :gap="16">
 <DmColumn tone="plain">
 
-- **Decoupled architecture** — the Task SDK means workers no longer need full DAG file access
-- **Performance boost** — removes "parsing loop" bottlenecks for near-instant task startup
-- **Massive scalability** — designed for millions of daily tasks with a lighter footprint
+- **Decoupled architecture**: the Task SDK means workers no longer need full DAG file access
+- **Performance boost**: removes "parsing loop" bottlenecks for near-instant task startup
+- **Massive scalability**: designed for millions of daily tasks with a lighter footprint
 
 </DmColumn>
 <DmColumn tone="plain" divider>
 
-- **Data-first design** — first-class support for Data Assets and event-driven scheduling
-- **Enhanced DevEx** — a modernized UI and improved local development experience
+- **Data-first design**: first-class support for Data Assets and event-driven scheduling
+- **Enhanced DevEx**: a modernized UI and improved local development experience
 
 </DmColumn>
 </DmColumns>
@@ -358,7 +358,7 @@ label: 2 · Architecture
 </DmColumns>
 
 <DmBanner tone="violet" icon="i-mdi-shield-lock-outline" class="mt-6">
-In Airflow 3, user-defined code no longer has direct access to the metadata database — everything goes through the API server / Task SDK.
+In Airflow 3, user-defined code no longer has direct access to the metadata database. Everything goes through the API server / Task SDK.
 </DmBanner>
 
 ---
@@ -371,23 +371,23 @@ label: 2 · Architecture
 <DmColumns class="mt-4" :gap="16">
 <DmColumn tone="plain">
 
-- **API server** — serves the REST API *and* the UI. Called the *webserver* in Airflow 2
-- **DAG processor** — parses your DAG files. A **required, standalone** process in Airflow 3, so the scheduler never touches your code
-- **Scheduler** — decides which task instances may run, and hands them to the executor
+- **API server**: serves the REST API *and* the UI. Called the *webserver* in Airflow 2
+- **DAG processor**: parses your DAG files. A **required, standalone** process in Airflow 3, so the scheduler never touches your code
+- **Scheduler**: decides which task instances may run, and hands them to the executor
 
 </DmColumn>
 <DmColumn tone="plain" divider>
 
-- **Executor** — starts workers: Local, Celery, Kubernetes, Edge
-- **Workers** — run the tasks, possibly on other machines
-- **Triggerer** — *optional*; runs deferred tasks in an asyncio loop (see section 9)
-- **Metadata database** — task status, runtime, configuration, …
+- **Executor**: starts workers: Local, Celery, Kubernetes, Edge
+- **Workers**: run the tasks, possibly on other machines
+- **Triggerer**: *optional*; runs deferred tasks in an asyncio loop (see section 9)
+- **Metadata database**: task status, runtime, configuration, …
 
 </DmColumn>
 </DmColumns>
 
 <DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-6">
-Keep the DAG processor cheap. It re-parses every DAG file on a loop, so anything expensive at the top level of your file is paid over and over — see exercise 1.
+Keep the DAG processor cheap. It re-parses every DAG file on a loop, so anything expensive at the top level of your file is paid over and over (see exercise 1).
 </DmBanner>
 
 <!--
@@ -397,7 +397,7 @@ Executor: defines the system that starts workers (celery, kubernetes, local). Lo
 sequentially, best for testing. Communication between scheduler and worker happens through a
 messaging queue (e.g. Redis).
 Worker: also a process, can run on different machines (like EC2 instances).
-Metadata: used by the scheduler — were tasks successful, how long did they run, should other
+Metadata: used by the scheduler. Were tasks successful, how long did they run, should other
 tasks run given this info, etc.
 -->
 
@@ -411,7 +411,7 @@ label: 2 · Architecture
 <DmColumns class="mt-6" :gap="16">
 <DmColumn header="Authoring" tone="navy">
 
-Write Python files into the **DAG bundle** — for us, a folder; in production usually a git repository the DAG processor syncs.
+Write Python files into the **DAG bundle**: for us, a folder; in production usually a git repository the DAG processor syncs.
 
 </DmColumn>
 <DmColumn header="Operating" tone="violet" divider>
@@ -427,7 +427,7 @@ Scheduler, executor and workers are infrastructure. The CLI and scheduler logs a
 </DmColumns>
 
 <DmBanner tone="violet" icon="i-mdi-source-branch" class="mt-8">
-Airflow 3 tracks the <b>version</b> of the DAG each run used. A run finishes against the code it started with, even if you deploy mid-run — and the UI shows you which version that was.
+Airflow 3 tracks the <b>version</b> of the DAG each run used. A run finishes against the code it started with, even if you deploy mid-run, and the UI shows you which version that was.
 </DmBanner>
 
 ---
@@ -449,10 +449,10 @@ label: 3 · The web UI
 
 <!--
 Important columns:
-Owner — assigns owners to DAGs so only they can see and control them; "airflow" as owner
+Owner: assigns owners to DAGs so only they can see and control them; "airflow" as owner
 preserves a "see-all" view.
-Runs (in order) — how many successful DAG runs, how many running right now, how many failures?
-Recent Tasks — specific to task runs, also shows different states (skipped, retries, queued,
+Runs (in order): how many successful DAG runs, how many running right now, how many failures?
+Recent Tasks: specific to task runs, also shows different states (skipped, retries, queued,
 failed, etc.).
 -->
 
@@ -493,7 +493,7 @@ label: 3 · The web UI
 
 <div class="mt-4">
 
-Good for observing the duration of a specific task run, and parallelism within a DAG (⚠️ parallelism is configurable). Less ideal for task dependencies — use the Graph tab for that.
+Good for observing the duration of a specific task run, and parallelism within a DAG (⚠️ parallelism is configurable). Less ideal for task dependencies: use the Graph tab for that.
 
 </div>
 
@@ -517,7 +517,7 @@ label: 3 · The web UI
 
 <div class="mt-4">
 
-A read-only view on the code behind the workflow — and in Airflow 3, on the **exact version each run used**, since a run completes against the code it started with.
+A read-only view on the code behind the workflow. In Airflow 3 it also shows the **exact version each run used**, since a run completes against the code it started with.
 
 </div>
 
@@ -592,7 +592,7 @@ with DAG(
 
 <div class="mt-4">
 
-`dag_id`s and `task_id`s must be unique so you can reference them (e.g. from an `ExternalTaskSensor`). 💡 Don't repeat strings all over the place — imagine fixing a typo. IDEs can autorename objects, but not standalone strings.
+`dag_id`s and `task_id`s must be unique so you can reference them (e.g. from an `ExternalTaskSensor`). 💡 Don't repeat strings all over the place: imagine fixing a typo. IDEs can autorename objects, but not standalone strings.
 
 </div>
 
@@ -623,7 +623,7 @@ with DAG(
     )
 ```
 
-<p class="mt-4"><code>airflow.sdk</code> is the Airflow 3 public interface — the Task SDK. It is what workers get, and it is where <code>DAG</code>, <code>task</code>, <code>chain</code>, <code>Asset</code> and friends now live.</p>
+<p class="mt-4"><code>airflow.sdk</code> is the Airflow 3 public interface: the Task SDK. It is what workers get, and it is where <code>DAG</code>, <code>task</code>, <code>chain</code>, <code>Asset</code> and friends now live.</p>
 
 ---
 layout: default
@@ -689,7 +689,7 @@ label: 4 · Building a DAG
 <img src="/img/docs-taskflow-warning.png" alt="Screenshot of the Airflow documentation warning that the @task decorator is recommended over the classic PythonOperator" style="height: 300px; object-fit: contain" />
 </div>
 
-<p class="mt-4 text-lg">This course uses the classic operator in most exercises because it makes the machinery visible — exercise 10 gives you both. Once you know what a decorator hides, choose deliberately for your own team.</p>
+<p class="mt-4 text-lg">This course uses the classic operator in most exercises because it makes the machinery visible. Exercise 10 gives you both. Once you know what a decorator hides, choose deliberately for your own team.</p>
 
 ---
 layout: statement
@@ -700,7 +700,7 @@ layout: statement
 <div class="ex-grid ex-grid--single">
 <div class="ex-item">
 <p class="ex-name">1 · investing</p>
-<p class="ex-desc">Top-level code cost — why heavy work at import time slows the DAG processor</p>
+<p class="ex-desc">Top-level code cost: why heavy work at import time slows the DAG processor</p>
 <p class="exercise-path"><code>1_investing</code></p>
 </div>
 </div>
@@ -724,12 +724,12 @@ label: 5 · Scheduling
 <tr><td>Presets</td><td><code>None</code>, <code>@once</code>, <code>@hourly</code>, <code>@daily</code>, <code>@weekly</code>, <code>@monthly</code>, <code>@yearly</code></td></tr>
 <tr><td>Cron syntax</td><td><code>*/5 1,2 * * *</code></td></tr>
 <tr><td><code>datetime.timedelta</code></td><td><code>datetime.timedelta(days=4)</code></td></tr>
-<tr><td>Timetable</td><td>a schedule object — the only way to get a <b>data interval</b>, or a fully custom calendar</td></tr>
+<tr><td>Timetable</td><td>a schedule object, the only way to get a <b>data interval</b>, or a fully custom calendar</td></tr>
 <tr><td>Asset</td><td>each time another process updates an Asset</td></tr>
 </tbody>
 </table>
 
-<p class="mt-6"><b>Every preset is just cron in disguise</b> — which is why they align to the start of a calendar unit:</p>
+<p class="mt-6"><b>Every preset is just cron in disguise</b>, which is why they align to the start of a calendar unit:</p>
 
 <DmColumns class="mt-3" :gap="16">
 <DmColumn tone="plain">
@@ -770,14 +770,14 @@ label: 5 · Scheduling
 <DmColumns class="mt-4" :gap="16">
 <DmColumn tone="plain">
 
-- `*/5 1,2,3 * * *` — every 5th minute of the 1st, 2nd and 3rd hour
-- `*/5 1-3 * * *` — same as above
+- `*/5 1,2,3 * * *`: every 5th minute of the 1st, 2nd and 3rd hour
+- `*/5 1-3 * * *`: same as above
 
 </DmColumn>
 <DmColumn tone="plain" divider>
 
-- `*/30 * * * 0` — every half hour on Sunday
-- `0 8 * * 1-5` — 08h00, Monday through Friday
+- `*/30 * * * 0`: every half hour on Sunday
+- `0 8 * * 1-5`: 08h00, Monday through Friday
 
 </DmColumn>
 </DmColumns>
@@ -786,9 +786,9 @@ label: 5 · Scheduling
 
 <!--
 The 6th field (if present) refers to seconds. If you need second-level triggers you probably want
-a different tool/framework — that's near-real-time event processing (Kafka/Flink/Spark Streaming).
+a different tool/framework: that's near-real-time event processing (Kafka/Flink/Spark Streaming).
 A cron job can't run "every 5 days" → use datetime.timedelta. Time has to be divisible by 5.
-Timetables: complex, usually not needed — used when you can't regularly run your DAG (e.g. at
+Timetables: complex, usually not needed. Used when you can't regularly run your DAG (e.g. at
 sunrise, which changes every day); refer to docs, defined in Python code.
 Assets: whenever an asset is updated by a producing task.
 -->
@@ -802,7 +802,7 @@ label: 5 · Scheduling
 
 <div class="mt-4">
 
-Give `schedule` a cron string or a preset and you get a **`CronTriggerTimetable`**: the run fires the moment the cron expression matches. There is no window — `data_interval_start`, `data_interval_end` and `logical_date` are all the same instant.
+Give `schedule` a cron string or a preset and you get a **`CronTriggerTimetable`**: the run fires the moment the cron expression matches. There is no window: `data_interval_start`, `data_interval_end` and `logical_date` are all the same instant.
 
 </div>
 
@@ -852,7 +852,7 @@ with DAG(dag_id="birthday", schedule="@yearly",
 </table>
 
 <DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-6">
-A preset never looks at your <code>start_date</code> — it only decides when the DAG may <b>start</b> firing. Write the cron out when you need a specific day.
+A preset never looks at your <code>start_date</code>. It only decides when the DAG may <b>start</b> firing. Write the cron out when you need a specific day.
 </DmBanner>
 
 ---
@@ -864,7 +864,7 @@ label: 5 · Scheduling
 
 <div class="mt-4">
 
-Fine for "send the birthday mail". Not enough for "sum yesterday's revenue" — that needs a **window**. Pass a timetable explicitly: the run then fires at the **end** of its interval, with both edges templated.
+Fine for "send the birthday mail". Not enough for "sum yesterday's revenue": that needs a **window**. Pass a timetable explicitly: the run then fires at the **end** of its interval, with both edges templated.
 
 </div>
 
@@ -881,7 +881,7 @@ with DAG(dag_id="daily_revenue",
 <img src="/img/date-interval-timeline.png" alt="Timeline showing the start date, previous, current and next intervals, with the logical date sitting at the start of the current interval" style="width: 62%; object-fit: contain" />
 </div>
 
-<p class="mt-2 text-sm opacity-80">The diagram's <i>execution date</i> is what Airflow 3 calls <code>logical_date</code> — with this timetable it is the interval <b>start</b>, so <code v-pre>{{ ds }}</code> is the day being summarised, not the day the DAG runs.</p>
+<p class="mt-2 text-sm opacity-80">The diagram's <i>execution date</i> is what Airflow 3 calls <code>logical_date</code>. With this timetable it is the interval <b>start</b>, so <code v-pre>{{ ds }}</code> is the day being summarised, not the day the DAG runs.</p>
 
 ---
 layout: default
@@ -898,7 +898,7 @@ label: 5 · Scheduling
 </DmColumn>
 <DmColumn tone="plain" divider class="col-w2">
 
-Give that timetable a business-day cron — `0 0 * * 1-5` — and the weekend disappears, so Friday's interval is **three days long**:
+Give that timetable a business-day cron (`0 0 * * 1-5`) and the weekend disappears, so Friday's interval is **three days long**:
 
 <table class="dm-table" style="margin-top:10px">
 <thead><tr><th><code>data_interval_start</code></th><th><code>data_interval_end</code></th><th>Span</th></tr></thead>
@@ -969,7 +969,7 @@ layout: default
 label: 6 · Templating
 ---
 
-# Python interpolates at <span class="dm-accent">import</span> time — that's the problem
+# Python interpolates at <span class="dm-accent">import</span> time: that's the problem
 
 <DmColumns class="mt-4" :gap="16">
 <DmColumn header="Plain Python f-strings" tone="navy">
@@ -1052,7 +1052,7 @@ with DAG(
 
 <!--
 Jinja templates delay reading a value until task execution: {{ var.value.<variable_name> }}.
-Some templates return Pendulum.datetime objects — convert to strings with the ds filter, e.g.
+Some templates return Pendulum.datetime objects: convert them to strings with the ds filter, e.g.
 {{ data_interval_start | ds }}. Note: {{ params.table }} is not an Airflow date template, it's the
 operator's own params dict. This DAG needs an explicit CronDataIntervalTimetable: on the Airflow 3
 default a cron schedule has no interval, so start and end would be the same instant.
@@ -1130,7 +1130,7 @@ label: 7 · DAG design patterns
 # Catchup and <span class="dm-accent">backfills</span>
 
 <DmColumns class="mt-4" :gap="16">
-<DmColumn header="catchup=False — the Airflow 3 default" tone="violet">
+<DmColumn header="catchup=False: the Airflow 3 default" tone="violet">
 
 Nothing older than now is scheduled. Deploy a DAG with a `start_date` two years back and you get **one** run, not seven hundred.
 
@@ -1138,7 +1138,7 @@ Nothing older than now is scheduled. Deploy a DAG with a `start_date` two years 
 - Backfill deliberately, when you mean to
 
 </DmColumn>
-<DmColumn header="catchup=True — opt in" tone="navy" divider>
+<DmColumn header="catchup=True: opt in" tone="navy" divider>
 
 On deploy, Airflow schedules **every** missed period between `start_date` and now.
 
@@ -1149,7 +1149,7 @@ On deploy, Airflow schedules **every** missed period between `start_date` and no
 </DmColumns>
 
 <DmBanner tone="violet" icon="i-mdi-alert-decagram-outline" class="mt-4">
-Reversed in Airflow 3: <code>catchup_by_default</code> is now <code>False</code>. Airflow 2 caught up unless you told it not to — a classic first-deploy surprise.
+Reversed in Airflow 3: <code>catchup_by_default</code> is now <code>False</code>. Airflow 2 caught up unless you told it not to: a classic first-deploy surprise.
 </DmBanner>
 
 <DmBanner tone="authentic" icon="i-mdi-clock-alert-outline" class="mt-3">
@@ -1174,13 +1174,13 @@ a >> [b, c] >> d
 from airflow.sdk import cross_downstream
 cross_downstream([a, b], [c, d, e])
 
-# chain() strings lists together — the one thing >> cannot do
+# chain() strings lists together: the one thing >> cannot do
 from airflow.sdk import chain
 chain(a, [b, c], [d, e], f)
 ```
 
 <!--
-Note: it's not possible to chain two or more lists of tasks directly — use the chain() function.
+Note: it's not possible to chain two or more lists of tasks directly; use the chain() function.
 Cross-downstream is useful when ingesting tables and waiting for them to be available before
 processing further; also possible to replicate using an EmptyOperator in the middle.
 -->
@@ -1221,14 +1221,14 @@ with dag:
 
 <img src="/img/taskgroups-collapse.gif" alt="The same graph with the task groups collapsed into single nodes" style="height: 105px; width: 100%; object-fit: contain; margin-top: 6px" />
 
-<p class="mt-1 text-sm opacity-80">Collapsed in the graph view, expandable on click — the DAG behaves identically.</p>
+<p class="mt-1 text-sm opacity-80">Collapsed in the graph view, expandable on click. The DAG behaves identically.</p>
 
 </DmColumn>
 </DmColumns>
 
 <!--
 Many similar tasks happening in parallel (e.g. scraping several websites) creates a lot of
-repetition — abstract into TaskGroups. Appears as a single task in Graph View, expandable by
+repetition: abstract it into TaskGroups. Appears as a single task in Graph View, expandable by
 clicking. Doesn't change functionality. E.g. first group is "ingress tables", second could be
 "egress tables".
 -->
@@ -1273,25 +1273,20 @@ Airflow creates one mapped task instance per element **after** `list_tables` run
 </DmColumns>
 
 <DmBanner tone="violet" icon="i-mdi-call-split" class="mt-6">
-Rule of thumb: the list comes from config or code → for-loop. The list comes from a database, an API or a bucket listing → <code>.expand()</code>. Exercise 10 does both.
+Rule of thumb: the list comes from config or code → for-loop. The list comes from a database, an API or a bucket listing → <code>.expand()</code>. Exercise 4 practises the first, exercise 10 the second.
 </DmBanner>
 
 ---
 layout: statement
 ---
 
-# Exercises 4 & 5
+# Exercise 4
 
-<div class="ex-grid">
+<div class="ex-grid ex-grid--single">
 <div class="ex-item">
-<p class="ex-name">4 · saturday</p>
-<p class="ex-desc">Catchup &amp; backfills: <code>catchup=True</code>, logical date vs. <code>datetime.now()</code>, skipped vs. failed</p>
-<p class="exercise-path"><code>4_saturday</code></p>
-</div>
-<div class="ex-item">
-<p class="ex-name">5 · repetition</p>
-<p class="ex-desc">DRY DAGs — generating tasks and dependencies programmatically instead of copy-pasting</p>
-<p class="exercise-path"><code>5_repetition</code></p>
+<p class="ex-name">4 · repetition</p>
+<p class="ex-desc">DRY DAGs: generating tasks and dependencies programmatically instead of copy-pasting</p>
+<p class="exercise-path"><code>4_repetition</code></p>
 </div>
 </div>
 
@@ -1300,7 +1295,7 @@ Why do we use a programming language to define what is essentially config?
 See: https://www.astronomer.io/docs/learn/managing-dependencies
 Options for "years since": (data_interval_end - dag.start_date).in_years(),
 data_interval_end.diff(dag.start_date).in_years(), airflow.macros.datetime_diff_for_humans (ugly
-strings), or a Python callable: def years_today(name, dag, data_interval_end) — see PythonOperator
+strings), or a Python callable: def years_today(name, dag, data_interval_end); see the PythonOperator
 docs.
 -->
 
@@ -1315,25 +1310,25 @@ layout: default
 label: 8 · Operators & trigger rules
 ---
 
-# Some operators come with Airflow. Others are optional — or <span class="dm-accent">custom</span>
+# Some operators come with Airflow. Others are optional, or <span class="dm-accent">custom</span>
 
 <DmColumns class="mt-4" :gap="16">
-<DmColumn header="Standard provider — always there" tone="navy">
+<DmColumn header="Standard provider: always there" tone="navy">
 
 `airflow.providers.standard.operators`
 
-- `BashOperator` — executes a bash command
-- `PythonOperator` — calls a Python function
-- `BranchPythonOperator` — picks the next `task_id`
-- `ShortCircuitOperator` — stops a branch on a condition
-- `EmptyOperator` — a no-op join / marker
+- `BashOperator`: executes a bash command
+- `PythonOperator`: calls a Python function
+- `BranchPythonOperator`: picks the next `task_id`
+- `ShortCircuitOperator`: stops a branch on a condition
+- `EmptyOperator`: a no-op join / marker
 
 </DmColumn>
 <DmColumn header="Other provider packages" tone="violet" divider>
 
-- `SQLExecuteQueryOperator` — one operator for every SQL backend
+- `SQLExecuteQueryOperator`: one operator for every SQL backend
 - `HttpOperator`
-- `SSHOperator` — run commands on another server
+- `SSHOperator`: run commands on another server
 - `DockerOperator`, `KubernetesPodOperator`
 - Many more in the [providers packages listing](https://airflow.apache.org/docs/apache-airflow-providers/)
 
@@ -1356,7 +1351,7 @@ layout: default
 label: 8 · Operators & trigger rules
 ---
 
-# An operator is a class — and you can read the <span class="dm-accent">source</span>
+# An operator is a class, and you can read the <span class="dm-accent">source</span>
 
 ```python
 class BaseOperator(Operator, LoggingMixin, ...):
@@ -1370,7 +1365,7 @@ class BranchDayOfWeekOperator(BaseBranchOperator): ...  # picks a downstream tas
 
 <div class="mt-4">
 
-A task is an **instance** of an operator; the operator is a template — missing details, but fit for a purpose. Everything inherits from `BaseOperator` and implements `execute()`.
+A task is an **instance** of an operator; the operator is a template: missing details, but fit for a purpose. Everything inherits from `BaseOperator` and implements `execute()`.
 
 </div>
 
@@ -1392,7 +1387,7 @@ Depending on externally defined operators to execute logic creates tight couplin
 </div>
 
 <DmBanner tone="authentic" icon="i-mdi-lightbulb-outline" class="mt-6">
-Airflow environments should be lean. Standardize on a limited set of operators suited to generic tasks — containers are a good fit. A task created with <code>HttpOperator</code> could equally run via <code>BashOperator</code> or <code>PythonOperator</code>. Trade-off: atomicity vs. level of abstraction.
+Airflow environments should be lean. Standardize on a limited set of operators suited to generic tasks. Containers are a good fit. A task created with <code>HttpOperator</code> could equally run via <code>BashOperator</code> or <code>PythonOperator</code>. Trade-off: atomicity vs. level of abstraction.
 </DmBanner>
 
 <!--
@@ -1406,11 +1401,59 @@ layout: default
 label: 8 · Operators & trigger rules
 ---
 
+# Task states: read the colours in the <span class="dm-accent">grid</span>
+
+<DmColumns class="mt-2" :gap="16">
+<DmColumn header="Finished" tone="navy">
+
+<table class="dm-table dm-table--dense">
+<tbody>
+<tr><td><code>success</code></td><td>it ran and finished without error</td></tr>
+<tr><td><code>failed</code></td><td>it raised an error, and no retries are left</td></tr>
+<tr><td><code>upstream_failed</code></td><td>never ran: a parent failed</td></tr>
+<tr><td><code>skipped</code></td><td>never ran, on purpose: a branch took the other arm</td></tr>
+<tr><td><code>removed</code></td><td>the task vanished from the DAG code</td></tr>
+</tbody>
+</table>
+
+</DmColumn>
+<DmColumn header="Not finished yet" tone="violet" divider>
+
+<table class="dm-table dm-table--dense">
+<tbody>
+<tr><td><code>scheduled</code>, <code>queued</code></td><td>waiting for a free slot, then a worker</td></tr>
+<tr><td><code>running</code></td><td>executing on a worker</td></tr>
+<tr><td><code>up_for_retry</code></td><td>failed, waiting <code>retry_delay</code> for the next try</td></tr>
+<tr><td><code>deferred</code></td><td>handed to the triggerer, holds no worker slot</td></tr>
+<tr><td><code>up_for_reschedule</code></td><td>a sensor in reschedule mode, between pokes</td></tr>
+<tr><td><code>awaiting_input</code></td><td>waiting for a human (3.3+)</td></tr>
+</tbody>
+</table>
+
+</DmColumn>
+</DmColumns>
+
+<DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-4">
+<b>Skipped is not failed.</b> A run whose last tasks are all <code>success</code> or <code>skipped</code> succeeds. But under the default rule a skipped parent skips its children too, so a join after a branch needs a different trigger rule.
+</DmBanner>
+
+<!--
+Exercise 5 depends on this slide: half its bugs show up as grey (skipped) instead of red (failed).
+skipped propagates: under all_success, a task whose parent was skipped is skipped as well. A failed
+parent makes its children upstream_failed instead. restarting (a cleared task that was running) is
+rare and left out of the table.
+-->
+
+---
+layout: default
+label: 8 · Operators & trigger rules
+---
+
 # Trigger rules: customize when to trigger a <span class="dm-accent">task</span>
 
 <div class="mt-2">
 
-Optional argument on every operator. By default a task starts once all of its upstream tasks completed successfully — but some scenarios need a different rule.
+Optional argument on every operator. By default a task starts once all of its upstream tasks completed successfully, but some scenarios need a different rule.
 
 </div>
 
@@ -1422,8 +1465,9 @@ Optional argument on every operator. By default a task starts once all of its up
 <tr><td><code>one_failed</code></td><td>fires as soon as at least one parent has failed; does not wait for the rest</td></tr>
 <tr><td><code>one_success</code></td><td>fires as soon as at least one parent succeeds; does not wait for the rest</td></tr>
 <tr><td><code>none_failed</code></td><td>no parent failed, i.e. all parents succeeded or were skipped</td></tr>
+<tr><td><code>none_failed_min_one_success</code></td><td>no parent failed and at least one succeeded: the rule for joining a branch</td></tr>
 <tr><td><code>none_skipped</code></td><td>no parent is in a <code>skipped</code> state</td></tr>
-<tr><td><code>always</code></td><td>dependencies are just for show — trigger at will</td></tr>
+<tr><td><code>always</code></td><td>dependencies are just for show: trigger at will</td></tr>
 </tbody>
 </table>
 
@@ -1440,14 +1484,74 @@ parent tasks are SUCCESS, FAILED, UPSTREAM_FAILED or SKIPPED.
 layout: statement
 ---
 
-# Exercises 6 & 7
+# Exercises 5 & 6
 
 <div class="ex-grid">
 <div class="ex-item">
+<p class="ex-name">5 · saturday</p>
+<p class="ex-desc">Catchup &amp; backfills with a branch: logical date vs. <code>datetime.now()</code>, skipped vs. failed, joining a branch</p>
+<p class="exercise-path"><code>5_saturday</code></p>
+</div>
+<div class="ex-item">
 <p class="ex-name">6 · failing_tasks</p>
-<p class="ex-desc">Trigger rules — <code>ALL_SUCCESS</code> vs. <code>ALL_DONE</code> / <code>ONE_SUCCESS</code>, letting downstream work survive an upstream failure</p>
+<p class="ex-desc">Trigger rules: <code>ALL_SUCCESS</code> vs. <code>ALL_DONE</code> / <code>ONE_SUCCESS</code>, letting downstream work survive an upstream failure</p>
 <p class="exercise-path"><code>6_failing_tasks</code></p>
 </div>
+</div>
+
+---
+layout: default
+label: 8 · Operators & trigger rules
+---
+
+# Retries, timeouts and telling someone it <span class="dm-accent">broke</span>
+
+<DmColumns class="mt-4" :gap="16">
+<DmColumn tone="plain" class="col-w1">
+
+```python
+from datetime import timedelta
+from airflow.providers.smtp.notifications.smtp \
+    import SmtpNotifier
+
+with DAG(
+    dag_id="reporting",
+    default_args={
+        "retries": 2,
+        "retry_delay": timedelta(minutes=5),
+        "retry_exponential_backoff": 2.0,
+        "execution_timeout": timedelta(hours=1),
+    },
+    on_failure_callback=SmtpNotifier(
+        to="data-team@example.com",
+        subject="[Airflow] {{ dag.dag_id }} failed",
+    ),
+):
+    ...
+```
+
+</DmColumn>
+<DmColumn tone="plain" divider class="col-w1">
+
+- **`retries`**: safe precisely because the task is idempotent. Transient network blips are the common case
+- **`retry_exponential_backoff`**: `2.0` doubles the wait each try. Stop hammering a struggling service
+- **`execution_timeout`**: without it, a hung task waits forever and holds its slot
+- **Notifiers**: `on_failure_callback` takes a notifier object: SMTP, Slack, PagerDuty, … They replace `email_on_failure`
+
+</DmColumn>
+</DmColumns>
+
+<DmBanner tone="authentic" icon="i-mdi-bell-alert-outline" class="mt-4">
+A DAG nobody is alerted about is a DAG nobody notices has been failing for three weeks.
+</DmBanner>
+
+---
+layout: statement
+---
+
+# Exercise 7
+
+<div class="ex-grid ex-grid--single">
 <div class="ex-item">
 <p class="ex-name">7 · ignoring_failure</p>
 <p class="ex-desc">Trigger rules combined with retries &amp; branching</p>
@@ -1492,7 +1596,7 @@ ExternalTaskSensor(
 )
 ```
 
-A sensor waits. Needs matching schedules on both DAGs.
+Waits for the run with the **same logical date**; shift it with `execution_delta`.
 
 </DmColumn>
 <DmColumn header="Push: TriggerDagRunOperator" tone="violet" divider>
@@ -1514,12 +1618,12 @@ With `wait_for_completion`, this task ends when the child does.
 </DmColumn>
 </DmColumns>
 
-<p class="mt-4">Both couple two DAGs by <b>schedule</b>. The third option — Assets — couples them by <b>data</b> instead, and is usually the better answer.</p>
+<p class="mt-4">Both couple two DAGs by <b>schedule</b>. The third option, Assets, couples them by <b>data</b> instead, and is usually the better answer.</p>
 
 <!--
-TaskSensor is a pull system (you're waiting for something to finish) — needs the external dag_id
+TaskSensor is a pull system (you're waiting for something to finish); it needs the external dag_id
 and task_id. TriggerDagRunOperator is a push system, and has a sensor so the task itself finishes
-when the external DAG is finished (wait_for_completion) — needs the name of the external task.
+when the external DAG is finished (wait_for_completion); it needs the name of the external task.
 Possible to pass the logical_date used for the triggered DAG.
 -->
 
@@ -1559,10 +1663,10 @@ Releases the slot and hands the wait to the **triggerer**, which polls thousands
 </DmColumns>
 
 <DmBanner tone="violet" icon="i-mdi-sleep" class="mt-6">
-<code>mode="reschedule"</code> is the older middle ground: the task exits and is re-queued every poke interval. <code>deferrable=True</code> is better where the operator supports it — but it needs a <b>triggerer</b> process running.
+<code>mode="reschedule"</code> is the older middle ground: the task exits and is re-queued every poke interval. <code>deferrable=True</code> is better where the operator supports it, but it needs a <b>triggerer</b> process running.
 </DmBanner>
 
-<p class="mt-3">Plenty of non-sensor operators take <code>deferrable=True</code> too — anything that mostly sits waiting on a remote system.</p>
+<p class="mt-3">Plenty of non-sensor operators take <code>deferrable=True</code> too: anything that mostly sits waiting on a remote system.</p>
 
 ---
 layout: default
@@ -1572,7 +1676,7 @@ label: 9 · Cross-DAG dependencies
 # Assets: let the <span class="dm-accent">data</span> trigger the next DAG
 
 <DmColumns class="mt-4" :gap="16">
-<DmColumn header="Producer — declares an outlet" tone="navy">
+<DmColumn header="Producer: declares an outlet" tone="navy">
 
 ```python
 from airflow.sdk import Asset
@@ -1588,7 +1692,7 @@ with DAG(dag_id="ingest", schedule="@daily"):
 ```
 
 </DmColumn>
-<DmColumn header="Consumer — schedules on it" tone="violet" divider>
+<DmColumn header="Consumer: schedules on it" tone="violet" divider>
 
 ```python
 with DAG(dag_id="reporting", schedule=[sales]):
@@ -1604,7 +1708,7 @@ Runs when `load_sales` **succeeds**, once per update. No cron, no aligned start 
 </DmColumns>
 
 <DmBanner tone="violet" icon="i-mdi-graph-outline" class="mt-4">
-Airflow 3 renamed Datasets to <b>Assets</b> and added an <code>@asset</code> decorator plus an Assets view in the UI. An <code>AssetWatcher</code> can trigger on an external message queue — event-driven, with no sensor at all.
+Airflow 3 renamed Datasets to <b>Assets</b> and added an <code>@asset</code> decorator plus an Assets view in the UI. An <code>AssetWatcher</code> can trigger on an external message queue: event-driven, with no sensor at all.
 </DmBanner>
 
 <!--
@@ -1625,7 +1729,7 @@ layout: statement
 <div class="ex-grid">
 <div class="ex-item">
 <p class="ex-name">8 · reporting_sensor</p>
-<p class="ex-desc">Cross-DAG dependencies with <code>ExternalTaskSensor</code> — why schedules and start dates must line up</p>
+<p class="ex-desc">Cross-DAG dependencies with <code>ExternalTaskSensor</code>: why schedules and start dates must line up</p>
 <p class="exercise-path"><code>8_reporting_sensor</code></p>
 </div>
 <div class="ex-item">
@@ -1662,7 +1766,7 @@ From the Airflow docs on operators: "in general, if two operators need to share 
 
 <!--
 Lots of examples: https://big-data-demystified.ninja/2020/04/15/airflow-xcoms-example-airflow-demystified/
-Don't abuse XCom — only send small data (strings, a datetime). It needs to be serialized, sent
+Don't abuse XCom: only send small data (strings, a datetime). It needs to be serialized, sent
 over the wire, and stored in the metadatabase. Better to combine the work into a single operator,
 or store on an external service (like S3).
 -->
@@ -1675,7 +1779,7 @@ label: 10 · Sharing data & configuration
 # Variables and connections: runtime-dependent, <span class="dm-accent">global</span> configuration
 
 <DmBanner tone="authentic" icon="i-mdi-alert-outline">
-Do not use them to pass data from one task to another — use XComs instead, or better, store data externally.
+Do not use them to pass data from one task to another. Use XComs instead, or better, store data externally.
 </DmBanner>
 
 <table class="dm-table mt-4">
@@ -1697,9 +1801,54 @@ metastore DB).
 Programmatically: from airflow.sdk import Variable; Variable.set() / Variable.get().
 Environment variables: prefix with AIRFLOW_VAR_, accessible via Variable.get() or
 os.environ['<name>'].
-Secrets backend: previous approaches don't scale to reuse across systems — a password change means
+Secrets backend: previous approaches don't scale to reuse across systems: a password change means
 updating Airflow AND every other script. AWS Secrets Manager, GCP Secret Manager, Azure Key Vault;
 Airflow admins configure access to these backends.
+-->
+
+---
+layout: default
+label: 10 · Sharing data & configuration
+---
+
+# Hooks: the Python client behind a <span class="dm-accent">connection</span>
+
+<DmColumns class="mt-4" :gap="16">
+<DmColumn tone="plain" class="col-w1">
+
+```python
+from airflow.providers.postgres.hooks.postgres \
+    import PostgresHook
+
+def record_sales(params):
+    hook = PostgresHook(postgres_conn_id="warehouse")
+    hook.run(
+        "INSERT INTO sales VALUES (CURRENT_DATE, %s)",
+        parameters=(params["amount"],),
+    )
+    total = hook.get_first(
+        "SELECT SUM(amount) FROM sales")[0]
+    df = hook.get_df("SELECT * FROM sales")
+```
+
+</DmColumn>
+<DmColumn tone="plain" divider class="col-w1">
+
+- A **connection** stores where and how to log in, under a `conn_id`: UI, CLI, an `AIRFLOW_CONN_<ID>` variable or a secrets backend
+- A **hook** looks the connection up at run time and hands you a ready client: `run`, `get_records`, `get_first`, `get_df`, or `get_conn()` for the raw driver
+- **Operators** use hooks inside: `SQLExecuteQueryOperator` is a hook plus a SQL string. No operator fits? Call a hook from your own Python task
+
+</DmColumn>
+</DmColumns>
+
+<DmBanner tone="violet" icon="i-mdi-shield-key-outline" class="mt-4">
+The password never appears in the DAG file, in git, or in the UI's Code tab. Rotate it in one place and every DAG picks it up.
+</DmBanner>
+
+<!--
+Exercise 11 also uses a DAG Param: params={"amount": Param(4200, type="integer")} gives the trigger
+form in the UI a validated field, and the callable receives it via the `params` context key. Hooks
+for other systems follow the same pattern: S3Hook(aws_conn_id=...), HttpHook(http_conn_id=...).
 -->
 
 ---
@@ -1711,12 +1860,12 @@ layout: statement
 <div class="ex-grid">
 <div class="ex-item">
 <p class="ex-name">10 · xcoms</p>
-<p class="ex-desc">Passing data via XCom and dynamic task mapping (<code>.expand()</code>) — classic API vs. TaskFlow API</p>
+<p class="ex-desc">Passing data via XCom and dynamic task mapping (<code>.expand()</code>): classic API vs. TaskFlow API</p>
 <p class="exercise-path"><code>10_xcoms_classicapi</code> / <code>10_xcoms_taskflowapi</code></p>
 </div>
 <div class="ex-item">
 <p class="ex-name">11 · connections_and_hooks</p>
-<p class="ex-desc">Airflow Connections &amp; <code>PostgresHook</code> — why hardcoded credentials in a DAG file are a security finding</p>
+<p class="ex-desc">Airflow Connections &amp; <code>PostgresHook</code>: why hardcoded credentials in a DAG file are a security finding</p>
 <p class="exercise-path"><code>11_connections_and_hooks</code></p>
 </div>
 </div>
@@ -1736,60 +1885,14 @@ label: 11 · Best practices
 
 <div class="mt-4">
 
-- Don't perform time-consuming operations at the top level. The DAG processor shouldn't make database connections, run simulations, or transform tables — put that work in operators
+- Don't perform time-consuming operations at the top level. The DAG processor shouldn't make database connections, run simulations, or transform tables. Put that work in operators
 - **Create idempotent workflows.** You should be able to "time travel" and rerun jobs weeks after their intended trigger moment, as if they ran on the day they had to. Use upserts instead of inserts, and template on the logical date rather than `datetime.now()`
 - Idempotency is what makes **retries** safe. A task that is *not* idempotent is the one that needs `retries=0`
 - Each DAG has an owner / responsible
 - Specify timezone to prevent time-zone issues: `pendulum.datetime(2026, 7, 1, tz="Europe/Paris")`
-- Only a very limited amount of data can be shared between operators via XComs — if two operators need to share information, consider combining them into one operator, or communicating via shared files
+- Only a very limited amount of data can be shared between operators via XComs. If two operators need to share information, consider combining them into one operator, or communicating via shared files
 
 </div>
-
----
-layout: default
-label: 11 · Best practices
----
-
-# Retries, timeouts and telling someone it <span class="dm-accent">broke</span>
-
-<DmColumns class="mt-4" :gap="16">
-<DmColumn tone="plain" class="col-w1">
-
-```python
-from datetime import timedelta
-from airflow.providers.smtp.notifications.smtp \
-    import SmtpNotifier
-
-with DAG(
-    dag_id="reporting",
-    default_args={
-        "retries": 2,
-        "retry_delay": timedelta(minutes=5),
-        "retry_exponential_backoff": 2.0,
-        "execution_timeout": timedelta(hours=1),
-    },
-    on_failure_callback=SmtpNotifier(
-        to="data-team@example.com",
-        subject="[Airflow] {{ dag.dag_id }} failed",
-    ),
-):
-    ...
-```
-
-</DmColumn>
-<DmColumn tone="plain" divider class="col-w1">
-
-- **`retries`** — safe precisely because the task is idempotent. Transient network blips are the common case
-- **`retry_exponential_backoff`** — `2.0` doubles the wait each try. Stop hammering a struggling service
-- **`execution_timeout`** — without it, a hung task waits forever and holds its slot
-- **Notifiers** — `on_failure_callback` takes a notifier object: SMTP, Slack, PagerDuty, … They replace `email_on_failure`
-
-</DmColumn>
-</DmColumns>
-
-<DmBanner tone="authentic" icon="i-mdi-bell-alert-outline" class="mt-4">
-A DAG nobody is alerted about is a DAG nobody notices has been failing for three weeks.
-</DmBanner>
 
 ---
 layout: default
@@ -1869,7 +1972,7 @@ dag = DAG(
 <img src="/img/webui-tag-filter.png" alt="The Airflow 3 DAGs list filtered on the example2 tag, showing the two matching DAGs with their schedule, latest run and tags" class="mt-4" style="width: 100%; object-fit: contain" />
 
 <DmBanner tone="violet" icon="i-mdi-filter-outline" class="mt-4">
-Filter the DAGs list by tag, then share the URL — the Airflow 3 UI keeps the filter in the query string.
+Filter the DAGs list by tag, then share the URL: the Airflow 3 UI keeps the filter in the query string.
 </DmBanner>
 
 <!--
@@ -1930,7 +2033,7 @@ label: 11 · Best practices
 <div class="dm-logo-item dm-logo-item--wordmark"><img src="/img/logo-conveyor.png" alt="Conveyor logo" /></div>
 </div>
 
-<p class="mt-8">Managed means someone else runs the scheduler, the database and the upgrades — you still write the DAGs.</p>
+<p class="mt-8">Managed means someone else runs the scheduler, the database and the upgrades. You still write the DAGs.</p>
 
 <DmBanner tone="authentic" icon="i-mdi-tag-check-outline" class="mt-4">
 The question to ask any of them in 2026: <b>which Airflow version do you actually offer, and how long after an upstream release?</b> Airflow 3 was a major migration, and the managed offerings did not all arrive at once.
@@ -1952,12 +2055,12 @@ label: 12 · Wrap-up
 <DmSteps class="mt-6">
 <DmStep n="1" label="Keep the top level cheap">
 
-The DAG processor reparses your DAG file constantly. No database connections, no simulations, no table transformations at import time — put that work in operators.
+The DAG processor reparses your DAG file constantly. No database connections, no simulations, no table transformations at import time. Put that work in operators.
 
 </DmStep>
 <DmStep n="2" label="Airflow is config as code">
 
-Use the constructs Python and Airflow give you — for-loops, imports, `TaskGroup`, `BranchOperator` — to keep workflows modular and DRY.
+Use the constructs Python and Airflow give you (for-loops, imports, `TaskGroup`, `BranchOperator`) to keep workflows modular and DRY.
 
 </DmStep>
 <DmStep n="3" label="Make every run idempotent">
@@ -1977,7 +2080,7 @@ label: 12 · Wrap-up
 <DmColumns class="mt-4" :gap="16">
 <DmColumn header="Go deeper on what we covered" tone="navy">
 
-- `dag.test()` — run a whole DAG in one Python process, no scheduler, straight in your debugger
+- `dag.test()`: run a whole DAG in one Python process, no scheduler, straight in your debugger
 - Custom operators and hooks
 - Testing and DAG validation in CI
 - Dynamic DAG creation, e.g. from YAML
@@ -1985,7 +2088,7 @@ label: 12 · Wrap-up
 </DmColumn>
 <DmColumn header="Newer Airflow 3 ground" tone="violet" divider>
 
-- **Human-in-the-loop** (3.1) — approve, reject or pick a branch mid-run
+- **Human-in-the-loop** (3.1): approve, reject or pick a branch mid-run
 - **`@asset`** and asset watchers for event-driven pipelines
 - **DAG versioning** and DAG bundles
 - Edge executor, and multi-team deployments

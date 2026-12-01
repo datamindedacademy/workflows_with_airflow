@@ -17,15 +17,6 @@ needed.
 MY_NAME = "Barack Obama"
 MY_BIRTHDAY = datetime(year=1961, month=8, day=4, tz="Pacific/Honolulu")
 
-dag = DAG(
-    dag_id="solution_3_happy_birthday_v2",
-    description="Wishes you a happy birthday",
-    default_args={"owner": "Airflow"},
-    schedule="0 0 4 8 *",
-    start_date=MY_BIRTHDAY,
-    catchup=False,
-)
-
 
 def years_today():
     """Returns how old you are at this moment"""
@@ -34,11 +25,18 @@ def years_today():
     return "{{ data_interval_end.year - dag.start_date.year }}"
 
 
-birthday_greeting = BashOperator(
-    task_id="send_wishes",
-    dag=dag,
-    bash_command=(
-        f"echo 'Happy birthday, {MY_NAME}! "
-        f"You are {years_today()} years old today!'"
-    ),
-)
+with DAG(
+    dag_id="solution_3_happy_birthday_v2",
+    description="Wishes you a happy birthday",
+    default_args={"owner": "Airflow"},
+    schedule="0 0 4 8 *",
+    start_date=MY_BIRTHDAY,
+    catchup=False,
+):
+    birthday_greeting = BashOperator(
+        task_id="send_wishes",
+        bash_command=(
+            f"echo 'Happy birthday, {MY_NAME}! "
+            f"You are {years_today()} years old today!'"
+        ),
+    )
