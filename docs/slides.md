@@ -801,35 +801,34 @@ label: 5 · Scheduling
 
 # Five ways to tell Airflow <span class="dm-accent">when to run</span>
 
-<table class="dm-table mt-4">
-<thead><tr><th>Method</th><th>Example</th></tr></thead>
-<tbody>
-<tr><td>Presets</td><td><code>None</code>, <code>@once</code>, <code>@hourly</code>, <code>@daily</code>, <code>@weekly</code>, <code>@monthly</code>, <code>@yearly</code></td></tr>
-<tr><td>Cron syntax</td><td><code>*/5 1,2 * * *</code></td></tr>
-<tr><td><code>datetime.timedelta</code></td><td><code>datetime.timedelta(days=4)</code></td></tr>
-<tr><td>Timetable</td><td>a schedule object, the only way to get a <b>data interval</b>, or a fully custom calendar</td></tr>
-<tr><td>Asset</td><td>each time another process updates an Asset</td></tr>
-</tbody>
-</table>
+<div class="gb-grid-5 mt-4">
+<DmInfoCard icon="i-mdi-tag-outline" title="Preset">
+<code>None</code>, <code>@once</code>, <code>@hourly</code>, <code>@daily</code>, <code>@weekly</code>, <code>@monthly</code>, <code>@yearly</code>
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-clock-outline" title="Cron syntax">
+<code>*/5 1,2 * * *</code>
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-timer-outline" title="Timedelta" iconTone="navy">
+<code>datetime.timedelta(days=4)</code>
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-calendar-range" title="Timetable" iconTone="navy">
+A schedule object: the only way to get a <b>data interval</b>, or a fully custom calendar.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-database-outline" title="Asset">
+Each time another process updates an Asset.
+</DmInfoCard>
+</div>
 
-<p class="mt-6"><b>Every preset is just cron in disguise</b>, which is why they align to the start of a calendar unit:</p>
+<p class="mt-5 mb-3"><b>Every preset is just cron in disguise</b>, which is why they align to the start of a calendar unit:</p>
 
-<DmColumns class="mt-3" :gap="16">
-<DmColumn tone="plain">
-
-- `@hourly` ≡ `0 * * * *`
-- `@daily` ≡ `0 0 * * *`
-- `@weekly` ≡ `0 0 * * 0` (Sunday 00:00)
-
-</DmColumn>
-<DmColumn tone="plain" divider>
-
-- `@monthly` ≡ `0 0 1 * *`
-- `@yearly` ≡ `0 0 1 1 *`
-- `None` / `@once` have no cron equivalent
-
-</DmColumn>
-</DmColumns>
+<div class="gb-chips">
+<div class="gb-chip"><span>@hourly</span><code>0 * * * *</code></div>
+<div class="gb-chip"><span>@daily</span><code>0 0 * * *</code></div>
+<div class="gb-chip"><span>@weekly</span><code>0 0 * * 0</code><i>Sunday 00:00</i></div>
+<div class="gb-chip"><span>@monthly</span><code>0 0 1 * *</code></div>
+<div class="gb-chip"><span>@yearly</span><code>0 0 1 1 *</code></div>
+<div class="gb-chip gb-chip--none"><span>None / @once</span><i>no cron equivalent</i></div>
+</div>
 
 ---
 layout: default
@@ -838,34 +837,24 @@ label: 5 · Scheduling
 
 # Airflow scheduling: <span class="dm-accent">cron</span> syntax
 
-```
-┌───────────── minute (0 - 59)
-│ ┌───────────── hour (0 - 23)
-│ │ ┌───────────── day of the month (1 - 31)
-│ │ │ ┌───────────── month (1 - 12)
-│ │ │ │ ┌───────────── day of the week (0 - 6) (0: Su, 6: Sa)
-│ │ │ │ │
-* * * * *
-```
+<div class="gb-cron mt-8">
+<div class="gb-cron-field"><div class="gb-cron-star">*</div><div class="gb-cron-name">minute</div><div class="gb-cron-range">0 - 59</div><div class="gb-cron-mn">Mi</div></div>
+<div class="gb-cron-field"><div class="gb-cron-star">*</div><div class="gb-cron-name">hour</div><div class="gb-cron-range">0 - 23</div><div class="gb-cron-mn">Ho</div></div>
+<div class="gb-cron-field"><div class="gb-cron-star">*</div><div class="gb-cron-name">day of the month</div><div class="gb-cron-range">1 - 31</div><div class="gb-cron-mn">Da</div></div>
+<div class="gb-cron-field"><div class="gb-cron-star">*</div><div class="gb-cron-name">month</div><div class="gb-cron-range">1 - 12</div><div class="gb-cron-mn">Mo</div></div>
+<div class="gb-cron-field"><div class="gb-cron-star">*</div><div class="gb-cron-name">day of the week</div><div class="gb-cron-range">0 - 6 (0: Su, 6: Sa)</div><div class="gb-cron-mn">We</div></div>
+</div>
 
-<p class="mt-4">Mnemonic: <b>Mi Ho Da Mo We</b>.</p>
+<p class="mt-3 text-center">Mnemonic: <b>Mi Ho Da Mo We</b>.</p>
 
-<DmColumns class="mt-4" :gap="16">
-<DmColumn tone="plain">
+<div class="gb-grid-2 mt-6">
+<div class="gb-ex"><code>*/5 1,2,3 * * *</code><span>every 5th minute of the 1st, 2nd and 3rd hour</span></div>
+<div class="gb-ex"><code>*/5 1-3 * * *</code><span>same as above</span></div>
+<div class="gb-ex"><code>*/30 * * * 0</code><span>every half hour on Sunday</span></div>
+<div class="gb-ex"><code>0 8 * * 1-5</code><span>08h00, Monday through Friday</span></div>
+</div>
 
-- `*/5 1,2,3 * * *`: every 5th minute of the 1st, 2nd and 3rd hour
-- `*/5 1-3 * * *`: same as above
-
-</DmColumn>
-<DmColumn tone="plain" divider>
-
-- `*/30 * * * 0`: every half hour on Sunday
-- `0 8 * * 1-5`: 08h00, Monday through Friday
-
-</DmColumn>
-</DmColumns>
-
-<p class="mt-4 text-lg">Use tools like <a href="https://crontab.guru">crontab.guru</a> to verify the expression matches your intent.</p>
+<p class="text-lg" style="margin-top: 24px">Use tools like <a href="https://crontab.guru">crontab.guru</a> to verify the expression matches your intent.</p>
 
 <!--
 The 6th field (if present) refers to seconds. If you need second-level triggers you probably want
@@ -883,7 +872,7 @@ label: 5 · Scheduling
 
 # In Airflow 3, a cron schedule fires <span class="dm-accent">at</span> the cron time
 
-<div class="mt-4">
+<div class="mt-3">
 
 Give `schedule` a cron string or a preset and you get a **`CronTriggerTimetable`**: the run fires the moment the cron expression matches. There is no window: `data_interval_start`, `data_interval_end` and `logical_date` are all the same instant.
 
@@ -895,15 +884,22 @@ with DAG(dag_id="birthday", schedule="0 0 3 8 *",     # Mi Ho Da Mo We → 00:00
     ...
 ```
 
-<table class="dm-table mt-4">
-<thead><tr><th>Run fires at</th><th><code>logical_date</code></th><th><code v-pre>{{ ds }}</code></th></tr></thead>
-<tbody>
-<tr><td>1987-08-03 00:00</td><td>1987-08-03 00:00</td><td>1987-08-03</td></tr>
-<tr><td>1988-08-03 00:00</td><td>1988-08-03 00:00</td><td>1988-08-03</td></tr>
-</tbody>
-</table>
+<div class="flex justify-center mt-3">
+<svg viewBox="0 0 800 130" width="760" height="124" style="font-family: inherit" role="img" aria-label="Timeline with two runs. The run at 1987-08-03 00:00 has logical_date 1987-08-03 00:00 and ds 1987-08-03. The run at 1988-08-03 00:00 has logical_date 1988-08-03 00:00 and ds 1988-08-03. Each run is a single point in time, not a window.">
+  <line x1="40" y1="46" x2="760" y2="46" stroke="#cacdf9" stroke-width="3"/>
+  <circle cx="200" cy="50" r="11" fill="#543edc"/>
+  <circle cx="600" cy="50" r="11" fill="#543edc"/>
+  <text x="200" y="18" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 700">run fires at 1987-08-03 00:00</text>
+  <text x="600" y="18" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 700">run fires at 1988-08-03 00:00</text>
+  <text x="200" y="82" text-anchor="middle" fill="#36288f" style="font-size: 14px">logical_date = 1987-08-03 00:00</text>
+  <text x="200" y="104" text-anchor="middle" fill="#36288f" style="font-size: 14px">&#123;&#123; ds &#125;&#125; = 1987-08-03</text>
+  <text x="600" y="82" text-anchor="middle" fill="#36288f" style="font-size: 14px">logical_date = 1988-08-03 00:00</text>
+  <text x="600" y="104" text-anchor="middle" fill="#36288f" style="font-size: 14px">&#123;&#123; ds &#125;&#125; = 1988-08-03</text>
+  <text x="400" y="38" text-anchor="middle" fill="#543edc" style="font-size: 13px; font-style: italic">a year later, still only a point in time</text>
+</svg>
+</div>
 
-<DmBanner tone="violet" icon="i-mdi-alert-decagram-outline" class="mt-6">
+<DmBanner tone="violet" icon="i-mdi-alert-decagram-outline" class="mt-3 gb-clear">
 This changed in Airflow 3: <code>create_cron_data_intervals</code> now defaults to <code>False</code>. In Airflow 2 the same DAG fired a year <b>later</b>, at the end of an interval.
 </DmBanner>
 
@@ -914,7 +910,7 @@ label: 5 · Scheduling
 
 # Presets align to the calendar unit, not to your <span class="dm-accent">start_date</span>
 
-<div class="mt-4">
+<div class="mt-3">
 
 Say you want a birthday DAG for someone born on **1987-08-03**, and you reach for `@yearly`:
 
@@ -926,15 +922,20 @@ with DAG(dag_id="birthday", schedule="@yearly",
     ...
 ```
 
-<table class="dm-table mt-4">
-<thead><tr><th></th><th><code>@yearly</code></th><th><code>0 0 3 8 *</code></th></tr></thead>
-<tbody>
-<tr><td><b>Cron it resolves to</b></td><td><code>0 0 1 1 *</code></td><td><code>0 0 3 8 *</code></td></tr>
-<tr><td><b>Fires on</b></td><td>1 January ❌</td><td>3 August ✅</td></tr>
-</tbody>
-</table>
+<div class="gb-vs mt-5">
+<div class="gb-vs-card gb-vs-card--bad">
+<div class="gb-vs-icon"><div class="i-mdi-close-circle" /></div>
+<div class="gb-vs-main"><code class="gb-vs-sched">@yearly</code><div class="gb-vs-line">resolves to the cron <code>0 0 1 1 *</code></div></div>
+<div class="gb-vs-fires">Fires on<br><b>1 January</b></div>
+</div>
+<div class="gb-vs-card gb-vs-card--good">
+<div class="gb-vs-icon"><div class="i-mdi-check-circle" /></div>
+<div class="gb-vs-main"><code class="gb-vs-sched">0 0 3 8 *</code><div class="gb-vs-line">resolves to the cron <code>0 0 3 8 *</code></div></div>
+<div class="gb-vs-fires">Fires on<br><b>3 August</b></div>
+</div>
+</div>
 
-<DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-6">
+<DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-6 gb-clear">
 A preset never looks at your <code>start_date</code>. It only decides when the DAG may <b>start</b> firing. Write the cron out when you need a specific day.
 </DmBanner>
 
@@ -986,17 +987,89 @@ label: 5 · Scheduling
 
 # Careful: intervals are not always the same <span class="dm-accent">length</span>
 
-<DmColumns class="mt-4" :gap="20">
-<DmColumn tone="plain" class="col-w1">
+<DmColumns class="mt-4" :gap="24">
+<DmColumn tone="plain">
 
-<img src="/img/calendar-january-2020.png" alt="January 2020 calendar, showing that Friday 2020-01-03 is followed by Monday 2020-01-06" style="width: 100%; object-fit: contain" />
+<div class="gb-cal-title">January 2020</div>
+<svg viewBox="0 0 408 230" width="408" height="230" style="font-family: inherit; display: block; margin: 0 auto" role="img" aria-label="January 2020 calendar, Monday to Sunday. Friday 2020-01-03 is followed by Monday 2020-01-06: with a business-day cron the weekend has no runs, so that interval is three days long.">
+  <text x="36.0" y="22" text-anchor="middle" fill="#080635" style="font-size: 13px; font-weight: 700">Mon</text>
+  <text x="92.0" y="22" text-anchor="middle" fill="#080635" style="font-size: 13px; font-weight: 700">Tue</text>
+  <text x="148.0" y="22" text-anchor="middle" fill="#080635" style="font-size: 13px; font-weight: 700">Wed</text>
+  <text x="204.0" y="22" text-anchor="middle" fill="#080635" style="font-size: 13px; font-weight: 700">Thu</text>
+  <text x="260.0" y="22" text-anchor="middle" fill="#080635" style="font-size: 13px; font-weight: 700">Fri</text>
+  <text x="316.0" y="22" text-anchor="middle" fill="#d9503a" style="font-size: 13px; font-weight: 700">Sat</text>
+  <text x="372.0" y="22" text-anchor="middle" fill="#d9503a" style="font-size: 13px; font-weight: 700">Sun</text>
+  <rect x="122" y="36" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="148.0" y="58.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">1</text>
+  <rect x="178" y="36" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="204.0" y="58.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">2</text>
+  <rect x="234" y="36" width="52" height="34" rx="6" fill="#543edc"/>
+  <text x="260.0" y="58.0" text-anchor="middle" fill="#ffffff" style="font-size: 15px; font-weight: 700">3</text>
+  <rect x="290" y="36" width="52" height="34" rx="6" fill="#ffe6e0"/>
+  <text x="316.0" y="58.0" text-anchor="middle" fill="#d9503a" style="font-size: 15px; font-weight: 400">4</text>
+  <rect x="346" y="36" width="52" height="34" rx="6" fill="#ffe6e0"/>
+  <text x="372.0" y="58.0" text-anchor="middle" fill="#d9503a" style="font-size: 15px; font-weight: 400">5</text>
+  <rect x="10" y="74" width="52" height="34" rx="6" fill="#fc6b51"/>
+  <text x="36.0" y="96.0" text-anchor="middle" fill="#ffffff" style="font-size: 15px; font-weight: 700">6</text>
+  <rect x="66" y="74" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="92.0" y="96.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">7</text>
+  <rect x="122" y="74" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="148.0" y="96.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">8</text>
+  <rect x="178" y="74" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="204.0" y="96.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">9</text>
+  <rect x="234" y="74" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="260.0" y="96.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">10</text>
+  <rect x="290" y="74" width="52" height="34" rx="6" fill="#ffe6e0"/>
+  <text x="316.0" y="96.0" text-anchor="middle" fill="#d9503a" style="font-size: 15px; font-weight: 400">11</text>
+  <rect x="346" y="74" width="52" height="34" rx="6" fill="#ffe6e0"/>
+  <text x="372.0" y="96.0" text-anchor="middle" fill="#d9503a" style="font-size: 15px; font-weight: 400">12</text>
+  <rect x="10" y="112" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="36.0" y="134.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">13</text>
+  <rect x="66" y="112" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="92.0" y="134.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">14</text>
+  <rect x="122" y="112" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="148.0" y="134.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">15</text>
+  <rect x="178" y="112" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="204.0" y="134.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">16</text>
+  <rect x="234" y="112" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="260.0" y="134.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">17</text>
+  <rect x="290" y="112" width="52" height="34" rx="6" fill="#ffe6e0"/>
+  <text x="316.0" y="134.0" text-anchor="middle" fill="#d9503a" style="font-size: 15px; font-weight: 400">18</text>
+  <rect x="346" y="112" width="52" height="34" rx="6" fill="#ffe6e0"/>
+  <text x="372.0" y="134.0" text-anchor="middle" fill="#d9503a" style="font-size: 15px; font-weight: 400">19</text>
+  <rect x="10" y="150" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="36.0" y="172.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">20</text>
+  <rect x="66" y="150" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="92.0" y="172.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">21</text>
+  <rect x="122" y="150" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="148.0" y="172.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">22</text>
+  <rect x="178" y="150" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="204.0" y="172.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">23</text>
+  <rect x="234" y="150" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="260.0" y="172.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">24</text>
+  <rect x="290" y="150" width="52" height="34" rx="6" fill="#ffe6e0"/>
+  <text x="316.0" y="172.0" text-anchor="middle" fill="#d9503a" style="font-size: 15px; font-weight: 400">25</text>
+  <rect x="346" y="150" width="52" height="34" rx="6" fill="#ffe6e0"/>
+  <text x="372.0" y="172.0" text-anchor="middle" fill="#d9503a" style="font-size: 15px; font-weight: 400">26</text>
+  <rect x="10" y="188" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="36.0" y="210.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">27</text>
+  <rect x="66" y="188" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="92.0" y="210.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">28</text>
+  <rect x="122" y="188" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="148.0" y="210.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">29</text>
+  <rect x="178" y="188" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="204.0" y="210.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">30</text>
+  <rect x="234" y="188" width="52" height="34" rx="6" fill="#e9edff"/>
+  <text x="260.0" y="210.0" text-anchor="middle" fill="#080635" style="font-size: 15px; font-weight: 400">31</text>
+</svg>
+<div class="gb-cal-legend"><span class="gb-dot gb-dot--v"></span>Fri 3 <span class="gb-dot gb-dot--c"></span>Mon 6 <span class="gb-dot gb-dot--g"></span>weekend: no runs</div>
 
 </DmColumn>
-<DmColumn tone="plain" divider class="col-w2">
+<DmColumn tone="plain" divider>
 
 Give that timetable a business-day cron (`0 0 * * 1-5`) and the weekend disappears, so Friday's interval is **three days long**:
 
-<table class="dm-table" style="margin-top:10px">
+<table class="dm-table gb-table-nowrap" style="margin-top:10px">
 <thead><tr><th><code>data_interval_start</code></th><th><code>data_interval_end</code></th><th>Span</th></tr></thead>
 <tbody>
 <tr><td>2020-01-02</td><td>2020-01-03</td><td>1 day</td></tr>
@@ -1007,7 +1080,9 @@ Give that timetable a business-day cron (`0 0 * * 1-5`) and the weekend disappea
 </DmColumn>
 </DmColumns>
 
-<p class="mt-6">A query that assumes "one interval = one day" quietly triple-counts every Friday. Always bracket on <code>data_interval_start</code> / <code>data_interval_end</code> rather than on <code v-pre>{{ ds }}</code> plus one day.</p>
+<DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-5 gb-clear">
+A query that assumes "one interval = one day" quietly triple-counts every Friday. Always bracket on <code>data_interval_start</code> / <code>data_interval_end</code> rather than on <code v-pre>{{ ds }}</code> plus one day.
+</DmBanner>
 
 <!--
 Want to skip Saturday and Sunday entirely? Use BranchDayOfWeekOperator and check the day of week.
@@ -1048,6 +1123,14 @@ label: 5 · Scheduling
 
 Nothing older than now is scheduled. Deploy a DAG with a `start_date` two years back and you get **one** run, not seven hundred.
 
+<svg viewBox="0 0 360 56" width="400" height="62" class="gb-svg-gap" style="font-family: inherit; display: block" role="img" aria-label="Timeline from start_date to now: all past periods are skipped, only the latest run is scheduled.">
+  <line x1="10" y1="22" x2="350" y2="22" stroke="#cacdf9" stroke-width="2"/>
+  <circle cx="20" cy="22" r="7" fill="#cacdf9"/><circle cx="48" cy="22" r="7" fill="#cacdf9"/><circle cx="76" cy="22" r="7" fill="#cacdf9"/><circle cx="104" cy="22" r="7" fill="#cacdf9"/><circle cx="132" cy="22" r="7" fill="#cacdf9"/><circle cx="160" cy="22" r="7" fill="#cacdf9"/><circle cx="188" cy="22" r="7" fill="#cacdf9"/><circle cx="216" cy="22" r="7" fill="#cacdf9"/><circle cx="244" cy="22" r="7" fill="#cacdf9"/><circle cx="272" cy="22" r="7" fill="#cacdf9"/><circle cx="300" cy="22" r="7" fill="#cacdf9"/><circle cx="328" cy="22" r="7" fill="#cacdf9"/>
+  <circle cx="328" cy="22" r="9" fill="#543edc"/>
+  <text x="2" y="50" fill="#080635" style="font-size: 12.5px">start_date</text>
+  <text x="358" y="50" text-anchor="end" fill="#543edc" style="font-size: 12.5px; font-weight: 700">now: 1 run</text>
+</svg>
+
 - What you want while developing
 - Backfill deliberately, when you mean to
 
@@ -1056,17 +1139,24 @@ Nothing older than now is scheduled. Deploy a DAG with a `start_date` two years 
 
 On deploy, Airflow schedules **every** missed period between `start_date` and now.
 
+<svg viewBox="0 0 360 56" width="400" height="62" class="gb-svg-gap" style="font-family: inherit; display: block" role="img" aria-label="Timeline from start_date to now: every period gets a run.">
+  <line x1="10" y1="22" x2="350" y2="22" stroke="#cacdf9" stroke-width="2"/>
+  <circle cx="20" cy="22" r="7" fill="#080635"/><circle cx="48" cy="22" r="7" fill="#080635"/><circle cx="76" cy="22" r="7" fill="#080635"/><circle cx="104" cy="22" r="7" fill="#080635"/><circle cx="132" cy="22" r="7" fill="#080635"/><circle cx="160" cy="22" r="7" fill="#080635"/><circle cx="188" cy="22" r="7" fill="#080635"/><circle cx="216" cy="22" r="7" fill="#080635"/><circle cx="244" cy="22" r="7" fill="#080635"/><circle cx="272" cy="22" r="7" fill="#080635"/><circle cx="300" cy="22" r="7" fill="#080635"/><circle cx="328" cy="22" r="7" fill="#080635"/>
+  <text x="2" y="50" fill="#080635" style="font-size: 12.5px">start_date</text>
+  <text x="358" y="50" text-anchor="end" fill="#080635" style="font-size: 12.5px; font-weight: 700">now: a run per period</text>
+</svg>
+
 - Only safe if your DAG is genuinely idempotent
 - Watch `max_active_runs`, or you flood your warehouse
 
 </DmColumn>
 </DmColumns>
 
-<DmBanner tone="violet" icon="i-mdi-alert-decagram-outline" class="mt-4">
+<DmBanner tone="violet" icon="i-mdi-alert-decagram-outline" class="mt-3">
 Reversed in Airflow 3: <code>catchup_by_default</code> is now <code>False</code>. Airflow 2 caught up unless you told it not to: a classic first-deploy surprise.
 </DmBanner>
 
-<DmBanner tone="authentic" icon="i-mdi-clock-alert-outline" class="mt-3">
+<DmBanner tone="authentic" icon="i-mdi-clock-alert-outline" class="mt-2 gb-clear">
 A backfilled run carries the <b>logical date of the period it stands for</b>, not today. Code that calls <code>datetime.now()</code> quietly produces today's answer for last year's data.
 </DmBanner>
 

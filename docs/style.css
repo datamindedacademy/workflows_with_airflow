@@ -1,4 +1,5 @@
 @import './styles/group-a.css';
+@import './styles/group-b.css';
 /* Slidev 0.50 parks the "go to slide" dialog off-screen (`-top-20`) when it is closed,
    but its autocomplete list keeps rendering and hangs down over the slide as a list of
    every slide title. Hide the list while the dialog is parked; pressing "g" still works. */
