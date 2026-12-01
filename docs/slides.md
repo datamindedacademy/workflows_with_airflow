@@ -535,7 +535,7 @@ label: 3 · The web UI
 
 <div class="mt-4">
 
-Good for observing the duration of a specific task run, and parallelism within a DAG (⚠️ parallelism is configurable). Less ideal for task dependencies: use the Graph tab for that.
+Good for observing the duration of a specific task run, and parallelism within a DAG (the amount of parallelism is configurable). Less ideal for task dependencies: use the Graph tab for that.
 
 </div>
 
@@ -2329,7 +2329,9 @@ dag = DAG(
 </DmColumn>
 <DmColumn tone="plain" divider class="col-w1">
 
-💡 Use department, team name, distribution group, or project/product name as tags.
+<DmInfoCard icon="i-mdi-lightbulb-on-outline" title="Good tags">
+Use a department, team name, distribution group, or project/product name.
+</DmInfoCard>
 
 </DmColumn>
 </DmColumns>
@@ -2358,7 +2360,7 @@ label: 11 · Best practices
 # Always specify your DAG's timezone for peace of mind around <span class="dm-accent">DST</span>
 
 ```python
-dag = DAG("timezone aware DAG", description="This DAG observes daylight saving time.",
+dag = DAG("timezone_aware_dag", description="This DAG observes daylight saving time.",
           start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"))
 ```
 
