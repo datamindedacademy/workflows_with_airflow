@@ -357,25 +357,34 @@ label: 2 · Architecture
 
 # The components you actually <span class="dm-accent">deploy</span>
 
-<DmColumns class="mt-4" :gap="16">
-<DmColumn tone="plain">
+<div class="dm-grid-4 mt-4">
+<DmInfoCard icon="i-mdi-monitor-dashboard" title="API server">
+Serves the UI and the REST API. The <i>webserver</i> in Airflow 2.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-file-code-outline" title="DAG processor">
+Parses your DAG files. Required and standalone in Airflow 3.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-calendar-clock" title="Scheduler">
+Decides which tasks may run and hands them to the executor.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-database-outline" title="Metadata DB" iconTone="navy">
+Task states, runs, connections, configuration.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-sitemap-outline" title="Executor">
+Starts the work: Local, Celery, Kubernetes, Edge.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-cogs" title="Workers">
+Run the tasks, possibly on other machines.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-timer-sand" title="Triggerer">
+Optional. Waits for deferred tasks in one async loop (section 9).
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-source-branch" title="DAG bundle" iconTone="navy">
+Where your DAG files live: a folder here, often a git repo.
+</DmInfoCard>
+</div>
 
-- **API server**: serves the REST API *and* the UI. Called the *webserver* in Airflow 2
-- **DAG processor**: parses your DAG files. A **required, standalone** process in Airflow 3, so the scheduler never touches your code
-- **Scheduler**: decides which task instances may run, and hands them to the executor
-
-</DmColumn>
-<DmColumn tone="plain" divider>
-
-- **Executor**: starts workers: Local, Celery, Kubernetes, Edge
-- **Workers**: run the tasks, possibly on other machines
-- **Triggerer**: *optional*; runs deferred tasks in an asyncio loop (see section 9)
-- **Metadata database**: task status, runtime, configuration, …
-
-</DmColumn>
-</DmColumns>
-
-<DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-6">
+<DmBanner tone="authentic" icon="i-mdi-alert-outline" class="mt-5">
 Keep the DAG processor cheap. It re-parses every DAG file on a loop, so anything expensive at the top level of your file is paid over and over (see exercise 1).
 </DmBanner>
 
@@ -453,7 +462,7 @@ label: 3 · The web UI
 # Web UI: grid <span class="dm-accent">view</span>
 
 <div class="flex justify-center mt-4">
-<img src="/img/webui-grid.png" alt="Airflow grid view" style="height: 380px; object-fit: contain" />
+<img src="/img/webui-grid-3.4.png" alt="Airflow 3.4 DAG page for exercise 7: the grid on the left shows each task's state per run, with skipped tasks in pink and the retried runs as taller bars" style="height: 370px; object-fit: contain; border-radius: 10px; box-shadow: 0 6px 24px rgba(8, 6, 53, 0.18)" />
 </div>
 
 ---
@@ -886,10 +895,23 @@ with DAG(dag_id="daily_revenue",
 ```
 
 <div class="flex justify-center mt-4">
-<img src="/img/date-interval-timeline.png" alt="Timeline showing the start date, previous, current and next intervals, with the logical date sitting at the start of the current interval" style="width: 62%; object-fit: contain" />
+<svg viewBox="0 0 760 140" width="720" height="133" style="font-family: inherit" role="img" aria-label="Timeline: the run for January 1 covers the interval from January 1 00:00 to January 2 00:00. Its logical_date and data_interval_start are January 1; it fires at January 2 00:00, which is its data_interval_end and run_after.">
+  <text x="60" y="18" text-anchor="middle" fill="#080635" style="font-size: 13px">Jan 1, 00:00</text>
+  <text x="380" y="18" text-anchor="middle" fill="#080635" style="font-size: 13px">Jan 2, 00:00</text>
+  <text x="700" y="18" text-anchor="middle" fill="#080635" style="font-size: 13px">Jan 3, 00:00</text>
+  <rect x="60" y="28" width="320" height="40" rx="8" fill="#543edc"/>
+  <text x="220" y="53" text-anchor="middle" fill="#ffffff" style="font-size: 14px; font-weight: 700">data interval of the Jan 1 run</text>
+  <rect x="380" y="28" width="320" height="40" rx="8" fill="#e9edff" stroke="#cacdf9"/>
+  <text x="540" y="53" text-anchor="middle" fill="#36288f" style="font-size: 14px">data interval of the Jan 2 run</text>
+  <line x1="60" y1="28" x2="60" y2="84" stroke="#080635" stroke-width="2"/>
+  <line x1="380" y1="28" x2="380" y2="84" stroke="#fc6b51" stroke-width="3"/>
+  <circle cx="380" cy="84" r="6" fill="#fc6b51"/>
+  <text x="60" y="104" fill="#080635" style="font-size: 13px; font-weight: 700">logical_date = data_interval_start</text>
+  <text x="60" y="122" fill="#080635" style="font-size: 13px">&#123;&#123; ds &#125;&#125; = 2026-01-01, the day summarised</text>
+  <text x="396" y="104" fill="#fc6b51" style="font-size: 13px; font-weight: 700">the Jan 1 run fires here</text>
+  <text x="396" y="122" fill="#080635" style="font-size: 13px">data_interval_end = run_after</text>
+</svg>
 </div>
-
-<p class="mt-2 text-sm opacity-80">The diagram's <i>execution date</i> is what Airflow 3 calls <code>logical_date</code>. With this timetable it is the interval <b>start</b>, so <code v-pre>{{ ds }}</code> is the day being summarised, not the day the DAG runs.</p>
 
 ---
 layout: default
@@ -1125,21 +1147,69 @@ label: 6 · DAG design patterns
 
 # Task chaining <span class="dm-accent">shorthands</span>
 
+<div class="dm-pattern-grid mt-3">
+<div class="dm-pattern">
+<div class="dm-pattern-title">Simple chain</div>
+
 ```python
-# Simple chain
 a >> b >> c
+```
 
-# Fan-out / fan-in
+```mermaid {scale: 0.6}
+flowchart LR
+  a --> b --> c
+```
+
+</div>
+<div class="dm-pattern">
+<div class="dm-pattern-title">Fan-out / fan-in</div>
+
+```python
 a >> [b, c] >> d
+```
 
-# Cross-downstream: every task in the first list feeds every task in the second
-from airflow.sdk import cross_downstream
+```mermaid {scale: 0.6}
+flowchart LR
+  a --> b --> d
+  a --> c --> d
+```
+
+</div>
+<div class="dm-pattern">
+<div class="dm-pattern-title">cross_downstream: every task feeds every task</div>
+
+```python
 cross_downstream([a, b], [c, d, e])
+```
 
-# chain() strings lists together: the one thing >> cannot do
-from airflow.sdk import chain
+```mermaid {scale: 0.6}
+flowchart TB
+  a --> c
+  a --> d
+  a --> e
+  b --> c
+  b --> d
+  b --> e
+```
+
+</div>
+<div class="dm-pattern">
+<div class="dm-pattern-title">chain: lists joined pairwise, the one thing >> cannot do</div>
+
+```python
 chain(a, [b, c], [d, e], f)
 ```
+
+```mermaid {scale: 0.6}
+flowchart LR
+  a --> b --> d --> f
+  a --> c --> e --> f
+```
+
+</div>
+</div>
+
+<p class="mt-2 text-sm opacity-80"><code>chain</code> and <code>cross_downstream</code> come from <code>airflow.sdk</code>.</p>
 
 <!--
 Note: it's not possible to chain two or more lists of tasks directly; use the chain() function.
@@ -1717,7 +1787,7 @@ label: 9 · Cross-DAG dependencies
 # A waiting task should not hold a worker <span class="dm-accent">slot</span>
 
 <DmColumns class="mt-4" :gap="16">
-<DmColumn header="😱 Naive: poke in a loop" tone="navy">
+<DmColumn header="Default: poke in a loop" tone="navy">
 
 ```python
 ExternalTaskSensor(
@@ -1726,10 +1796,12 @@ ExternalTaskSensor(
 )
 ```
 
-Occupies a **worker slot** for the whole wait. Sixteen sensors waiting six hours each will deadlock a small cluster.
+<div class="dm-slots"><div class="dm-slot dm-slot--busy"/><div class="dm-slot dm-slot--busy"/><div class="dm-slot dm-slot--busy"/><div class="dm-slot dm-slot--busy"/><div class="dm-slot dm-slot--busy"/><div class="dm-slot dm-slot--busy"/><div class="dm-slot"/><div class="dm-slot"/><span class="dm-slots-label">6 waiting sensors, 6 slots taken</span></div>
+
+Each sensor holds a **worker slot** for the whole wait. Enough of them deadlock a small cluster.
 
 </DmColumn>
-<DmColumn header="🙂 Deferrable" tone="violet" divider>
+<DmColumn header="Deferrable" tone="violet" divider>
 
 ```python
 ExternalTaskSensor(
@@ -1739,16 +1811,21 @@ ExternalTaskSensor(
 )
 ```
 
-Releases the slot and hands the wait to the **triggerer**, which polls thousands of these in one asyncio loop.
+<div class="dm-slots"><div class="dm-slot"/><div class="dm-slot"/><div class="dm-slot"/><div class="dm-slot"/><div class="dm-slot"/><div class="dm-slot"/><div class="dm-slot"/><div class="dm-slot"/><span class="dm-slots-label">6 waiting sensors, 0 slots</span></div>
+
+The wait moves to the **triggerer**, which watches thousands of them in one asyncio loop.
 
 </DmColumn>
 </DmColumns>
 
-<DmBanner tone="violet" icon="i-mdi-sleep" class="mt-6">
-<code>mode="reschedule"</code> is the older middle ground: the task exits and is re-queued every poke interval. <code>deferrable=True</code> is better where the operator supports it, but it needs a <b>triggerer</b> process running.
+<DmBanner tone="violet" icon="i-mdi-sleep" class="mt-5">
+<code>mode="reschedule"</code> is the older middle ground: the task exits and is re-queued every poke interval. <code>deferrable=True</code> is better where supported, but needs a <b>triggerer</b> running.
 </DmBanner>
 
-<p class="mt-3">Plenty of non-sensor operators take <code>deferrable=True</code> too: anything that mostly sits waiting on a remote system.</p>
+<!--
+Plenty of non-sensor operators take deferrable=True too: anything that mostly sits waiting on a
+remote system (e.g. waiting for a Databricks or EMR job to finish).
+-->
 
 ---
 layout: section
