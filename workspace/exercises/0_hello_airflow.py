@@ -1,5 +1,7 @@
-from datetime import datetime, timedelta
-from airflow import DAG
+from datetime import timedelta
+
+import pendulum
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.operators.smooth import SmoothOperator
 
@@ -21,7 +23,7 @@ or refresh your Airflow UI!
 default_args = {
     'owner': 'dataminded',
     'depends_on_past': False,
-    'start_date': datetime(2026, 1, 1),
+    'start_date': pendulum.datetime(2026, 1, 1, tz='Europe/Brussels'),
     'retries': 1,
     'retry_delay': timedelta(minutes=5),
 }

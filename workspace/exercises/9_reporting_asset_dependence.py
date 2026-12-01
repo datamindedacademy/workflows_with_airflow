@@ -1,13 +1,12 @@
-import datetime as dt
-from airflow import DAG
+import pendulum
+from airflow.sdk import Asset, DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
-from airflow.sdk import Asset
 
 """
 Exercise 9: Cross-DAG dependencies: assets
 
 We've built another DAG to create a report every time our data is
-updated. Here we use a Asset dependency instead of a sensor.
+updated. Here we use an Asset dependency instead of a sensor.
 
 You'll practice: event-driven, data-aware scheduling via
 `Asset`/outlets -- a DAG that reacts to data becoming available, in
@@ -16,6 +15,11 @@ cron/preset.
 
 However, the dependency is not working correctly. Do you see what's
 wrong?
+
+BONUS: once it works, trigger the processing DAG three times in quick
+succession. How many reporting runs do you get? (Since Airflow 3.4 a
+DAG scheduled on a single asset gets one run per asset update; before,
+updates that arrived close together were folded into a single run.)
 """
 
 data_ready = Asset("s3://bucket_name/ingress/processed.csv")
@@ -26,8 +30,8 @@ processing_dag = DAG(
     description="Processes and stores data",
     default_args={"owner": "Processing Team"},
     schedule="@daily",
-    start_date=dt.datetime(2026, 1, 1),
-    end_date=dt.datetime(2026, 3, 1),
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
 )
 
 with processing_dag:
@@ -37,11 +41,11 @@ with processing_dag:
 
 # Reporting DAG - scheduled to run when the asset is updated
 reporting_dag = DAG(
-    dag_id="9_solution_reporting_pipeline",
+    dag_id="9_reporting_pipeline",
     description="Generates and sends reports",
     default_args={"owner": "Reporting Team"},
-    start_date=dt.datetime(2025, 1, 1),
-    end_date=dt.datetime(2026, 3, 1),
+    start_date=pendulum.datetime(2025, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
 )
 
 with reporting_dag:

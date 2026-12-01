@@ -1,7 +1,6 @@
-from airflow import DAG
-from airflow.providers.standard.operators.bash import BashOperator
+from dateutil.relativedelta import relativedelta
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.python import PythonOperator
-import dateutil
 from pendulum import datetime
 
 """
@@ -12,6 +11,10 @@ Instead of a Jinja template string, this version requests `dag` and
 them automatically because a PythonOperator resolves any parameter name
 that matches a context key -- and computes the age directly in Python
 using `dateutil.relativedelta`.
+
+Airflow passes `data_interval_end` in UTC, so it is converted to the
+DAG's own timezone first: otherwise a birthday celebrated late in the
+evening could be counted on the wrong day.
 """
 
 
@@ -23,7 +26,7 @@ dag = DAG(
     dag_id="solution_3_happy_birthday_python_v3",
     description="Wishes you a happy birthday",
     default_args={"owner": "Airflow"},
-    schedule="0 13 8 5 *",
+    schedule="0 0 4 8 *",
     start_date=MY_BIRTHDAY,
     catchup=False,
 )
@@ -31,14 +34,15 @@ dag = DAG(
 
 def years_today(name, dag, data_interval_end):
     """Prints how old you are at this moment"""
-    years = dateutil.relativedelta.relativedelta(data_interval_end, dag.start_date).years
-    print(f"Congratulations {MY_NAME}, you are {years} years old today!")
+    run_date = data_interval_end.in_timezone(dag.timezone)
+    years = relativedelta(run_date, dag.start_date).years
+    print(f"Congratulations {name}, you are {years} years old today!")
     return "Done!"
 
-birthday_greeting = PythonOperator(
-        task_id="send_wishes",
-        dag=dag,
-        python_callable=years_today,
-        op_args=[MY_NAME]
-    )
 
+birthday_greeting = PythonOperator(
+    task_id="send_wishes",
+    dag=dag,
+    python_callable=years_today,
+    op_args=[MY_NAME],
+)

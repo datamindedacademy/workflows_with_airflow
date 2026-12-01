@@ -98,7 +98,7 @@ label: 1 · Orchestration
 
 <div class="mt-4">
 
-A workflow scheduler for batch jobs, originally built at Airbnb, now mostly maintained by Astronomer. **Airflow 3** is the current major version — this course runs 3.1.
+A workflow scheduler for batch jobs, originally built at Airbnb, now mostly maintained by Astronomer. **Airflow 3** is the current major version — this course runs 3.4.
 
 </div>
 
@@ -526,8 +526,9 @@ A read-only view on the code behind the workflow — and in Airflow 3, on the **
 </div>
 
 <!--
-Read-only view. "Has Airflow picked up my new changes?" It can take up to 30s before the
-scheduler has updated the DAG code. Alternatively, you can also rename your DAG.
+Read-only view. "Has Airflow picked up my new changes?" It can take a few seconds (in this
+course's setup ~10s, refresh_interval) before the DAG processor has re-parsed the file. If a
+change doesn't show up, check `docker compose logs -f airflow-dag-processor` for import errors.
 -->
 
 ---
@@ -699,7 +700,7 @@ layout: statement
 <div class="ex-grid ex-grid--single">
 <div class="ex-item">
 <p class="ex-name">1 · investing</p>
-<p class="ex-desc">Top-level code cost — why heavy work at import time slows the scheduler</p>
+<p class="ex-desc">Top-level code cost — why heavy work at import time slows the DAG processor</p>
 <p class="exercise-path"><code>1_investing</code></p>
 </div>
 </div>
@@ -868,7 +869,7 @@ Fine for "send the birthday mail". Not enough for "sum yesterday's revenue" — 
 </div>
 
 ```python
-from airflow.timetables.interval import CronDataIntervalTimetable
+from airflow.sdk import CronDataIntervalTimetable
 
 with DAG(dag_id="daily_revenue",
          schedule=CronDataIntervalTimetable("0 0 * * *", "Europe/Brussels"),
@@ -1426,11 +1427,11 @@ Optional argument on every operator. By default a task starts once all of its up
 </tbody>
 </table>
 
-<p class="mt-4 text-lg">❤️ Type safety? → <code>from airflow.utils.trigger_rule import TriggerRule</code>, then <code>TriggerRule.ALL_DONE</code>.</p>
+<p class="mt-4 text-lg">❤️ Type safety? → <code>from airflow.sdk import TriggerRule</code>, then <code>TriggerRule.ALL_DONE</code>.</p>
 
 <!--
 If you like type safety, replace the strings with class attributes from
-airflow.utils.trigger_rule.TriggerRule. Remark on one_failed/all_failed: you can also add a
+airflow.sdk.TriggerRule. Remark on one_failed/all_failed: you can also add a
 callback via on_failure_callback, triggered when a task in the DAG fails. all_done means all
 parent tasks are SUCCESS, FAILED, UPSTREAM_FAILED or SKIPPED.
 -->
@@ -1453,6 +1454,14 @@ layout: statement
 <p class="exercise-path"><code>7_ignoring_failure</code></p>
 </div>
 </div>
+
+<!--
+Exercise 7 and retries in the UI (changed in Airflow 3.4): as soon as a try fails, that try is
+marked FAILED and the task instance moves to up_for_retry with try_number already pointing at the
+NEXT try. So while task2 waits out its one-minute retry_delay, the grid shows "try 2" and the
+failed attempt's log lives under try 1. Inside the task nothing changed: ti.try_number is 1 on the
+first attempt and 2 on the second, so fail_on_odd_try still fails once and then succeeds.
+-->
 
 ---
 layout: section
@@ -1589,7 +1598,7 @@ with DAG(dag_id="reporting", schedule=[sales]):
     )
 ```
 
-Runs when `load_sales` **succeeds**. No cron, no aligned start dates, no sensor holding a slot.
+Runs when `load_sales` **succeeds**, once per update. No cron, no aligned start dates, no sensor holding a slot.
 
 </DmColumn>
 </DmColumns>
@@ -1597,6 +1606,15 @@ Runs when `load_sales` **succeeds**. No cron, no aligned start dates, no sensor 
 <DmBanner tone="violet" icon="i-mdi-graph-outline" class="mt-4">
 Airflow 3 renamed Datasets to <b>Assets</b> and added an <code>@asset</code> decorator plus an Assets view in the UI. An <code>AssetWatcher</code> can trigger on an external message queue — event-driven, with no sensor at all.
 </DmBanner>
+
+<!--
+Changed in Airflow 3.4: a DAG scheduled on a single asset (or on assets combined with OR) now gets
+one run per asset event. Before 3.4, events that arrived while the consumer was waiting were folded
+into a single run. So if the producer backfills ten days, the consumer now runs ten times too.
+schedule=[a, b] and AND-expressions still wait for all assets and batch their events. Want the old
+behaviour? Set batch_asset_events=True on the timetable, or [scheduler] batch_asset_events.
+Exercise 9 shows this: trigger the processing DAG a few times and count the reporting runs.
+-->
 
 ---
 layout: statement
@@ -1637,7 +1655,7 @@ From the Airflow docs on operators: "in general, if two operators need to share 
 </div>
 
 <DmBanner tone="authentic" icon="i-mdi-thought-bubble-outline" class="mt-6">
-🤔 If there's no other way, use the XCom mechanism. Note it's stored in the metadata database — consider size and serializability ("picklability") before using it.
+🤔 If there's no other way, use the XCom mechanism. Note it's stored in the metadata database and serialized as JSON. Keep it small, and stick to values that serialize cleanly (strings, numbers, lists, dicts, dates).
 </DmBanner>
 
 <p class="mt-4">💡 Most of the time, pass data between tasks via an external storage mechanism, like cloud blob storage.</p>
@@ -1676,7 +1694,7 @@ Connection Id is used in operators to refer to the settings). Everything configu
 is stored in the metastore DB.
 CLI: airflow variables set <key> <value>, airflow variables import <file> (also stored in the
 metastore DB).
-Programmatically: from airflow.models.variable import Variable; Variable.set() / Variable.get().
+Programmatically: from airflow.sdk import Variable; Variable.set() / Variable.get().
 Environment variables: prefix with AIRFLOW_VAR_, accessible via Variable.get() or
 os.environ['<name>'].
 Secrets backend: previous approaches don't scale to reuse across systems — a password change means
@@ -1747,7 +1765,7 @@ with DAG(
     default_args={
         "retries": 2,
         "retry_delay": timedelta(minutes=5),
-        "retry_exponential_backoff": True,
+        "retry_exponential_backoff": 2.0,
         "execution_timeout": timedelta(hours=1),
     },
     on_failure_callback=SmtpNotifier(
@@ -1762,9 +1780,9 @@ with DAG(
 <DmColumn tone="plain" divider class="col-w1">
 
 - **`retries`** — safe precisely because the task is idempotent. Transient network blips are the common case
-- **`retry_exponential_backoff`** — stop hammering a service that is already struggling
+- **`retry_exponential_backoff`** — `2.0` doubles the wait each try. Stop hammering a struggling service
 - **`execution_timeout`** — without it, a hung task waits forever and holds its slot
-- **Notifiers** — `on_failure_callback` takes a notifier object. SMTP, Slack, PagerDuty, … This replaced the old `EmailOperator`, and it fires wherever the failure happens
+- **Notifiers** — `on_failure_callback` takes a notifier object: SMTP, Slack, PagerDuty, … They replace `email_on_failure`
 
 </DmColumn>
 </DmColumns>
@@ -1772,6 +1790,55 @@ with DAG(
 <DmBanner tone="authentic" icon="i-mdi-bell-alert-outline" class="mt-4">
 A DAG nobody is alerted about is a DAG nobody notices has been failing for three weeks.
 </DmBanner>
+
+---
+layout: default
+label: 11 · Best practices
+---
+
+# Late is a failure too: deadline <span class="dm-accent">alerts</span>
+
+<DmColumns class="mt-4" :gap="16">
+<DmColumn tone="plain" class="col-w1">
+
+```python
+from airflow.sdk import (DAG, AsyncCallback,
+    DeadlineAlert, DeadlineReference)
+
+with DAG(
+    dag_id="daily_report",
+    schedule="0 6 * * *",
+    deadline=DeadlineAlert(
+        reference=DeadlineReference.DAGRUN_QUEUED_AT,
+        interval=timedelta(hours=1),
+        callback=AsyncCallback(
+            SmtpNotifier,
+            kwargs={"to": "data-team@example.com",
+                    "subject": "daily_report is late"},
+        ),
+    ),
+):
+    ...
+```
+
+</DmColumn>
+<DmColumn tone="plain" divider class="col-w1">
+
+- `on_failure_callback` only fires when something **breaks**. A run stuck in the queue, or a sensor that politely waits all day, never fails
+- A **`DeadlineAlert`** fires when a run has not **finished** in time, measured from when it was queued, its logical date, a fixed time, or its average runtime
+- The callback runs on the **triggerer**, so it fires even when no worker is free
+- Since 3.3 the UI has a **Deadlines** page listing every missed deadline
+
+</DmColumn>
+</DmColumns>
+
+<!--
+DeadlineAlert arrived in 3.1 (experimental) and matured in 3.2 (SyncCallback, multiple alerts
+per DAG) and 3.3 (Deadlines page). References: DAGRUN_QUEUED_AT, DAGRUN_LOGICAL_DATE,
+FIXED_DATETIME, AVERAGE_RUNTIME. Pass a list to deadline= for several alerts. AsyncCallback runs in
+the triggerer, SyncCallback on an executor. Notifiers with async support (SMTP, Slack, ...) can be
+passed directly as the callable.
+-->
 
 ---
 layout: default
@@ -1885,7 +1952,7 @@ label: 12 · Wrap-up
 <DmSteps class="mt-6">
 <DmStep n="1" label="Keep the top level cheap">
 
-The scheduler reparses your DAG file constantly. No database connections, no simulations, no table transformations at import time — put that work in operators.
+The DAG processor reparses your DAG file constantly. No database connections, no simulations, no table transformations at import time — put that work in operators.
 
 </DmStep>
 <DmStep n="2" label="Airflow is config as code">
@@ -1922,11 +1989,101 @@ label: 12 · Wrap-up
 - **`@asset`** and asset watchers for event-driven pipelines
 - **DAG versioning** and DAG bundles
 - Edge executor, and multi-team deployments
+- …and everything 3.2–3.4 added, on the next slide
 
 </DmColumn>
 </DmColumns>
 
 <p class="mt-6">Plus the operational half: hosting and executors, CI/CD, secrets, monitoring, lineage.</p>
+
+---
+layout: default
+label: 12 · Wrap-up
+---
+
+# New since Airflow <span class="dm-accent">3.1</span>
+
+<table class="dm-table dm-table--dense mt-2">
+<thead><tr><th>Feature</th><th>Since</th><th>What it gives you</th></tr></thead>
+<tbody>
+<tr><td><b>Task loops</b></td><td>3.4</td><td>Repeat a task group until a condition holds: <code>group.loop(until=...)</code></td></tr>
+<tr><td><b>Retry policies</b></td><td>3.3</td><td>Retry, fail fast or reschedule depending on <i>which</i> exception was raised</td></tr>
+<tr><td><b>Deadline alerts</b></td><td>3.1–3.3</td><td>Alert when a run is late, not only when it fails; a Deadlines page in the UI</td></tr>
+<tr><td><b>Asset partitions</b></td><td>3.2–3.3</td><td>Schedule on slices of an asset (an hour, a day) and backfill by partition</td></tr>
+<tr><td><b><code>AssetAndTimeSchedule</code></b></td><td>3.4</td><td>"When the data has arrived <i>and</i> it is past 06:00"</td></tr>
+<tr><td><b>DAG result</b></td><td>3.3</td><td>Mark which task's output is the result of the whole run: <code>@result</code></td></tr>
+<tr><td><b>Task state store</b></td><td>3.3</td><td>Keep a checkpoint that survives retries of the same task within a run</td></tr>
+<tr><td><b>Human-in-the-loop</b></td><td>3.3</td><td>A task awaiting input now holds no worker, triggerer or pool slot</td></tr>
+<tr><td><b>Drain</b></td><td>3.4</td><td>Like pause, but running runs finish first; handy before a deploy</td></tr>
+<tr><td><b>Rerun on latest version</b></td><td>3.3</td><td>Choose whether a cleared run uses the code it started with, or today's</td></tr>
+</tbody>
+</table>
+
+<!--
+Version notes for the instructor. Task loops: AIP-111, `from airflow.sdk import LoopDecision`, body
+tasks get a keyword-only `loop` argument (loop.index, loop.previous, loop.result). Retry policies:
+AIP-105, ExceptionRetryPolicy / RetryRule / RetryAction; RESCHEDULE action and ChainRetryPolicy in
+3.4. Partitions: CronPartitionTimetable + PartitionedAssetTimetable, `partition_key` in the context.
+DAG result: stack @result on @task, or return a task from a @dag function. State store: AIP-103,
+context["task_state_store"].get/set. Rerun: [core] rerun_with_latest_version, default False for
+clears and True for backfills. All verified against the 3.4.0 release notes and airflow.sdk.
+-->
+
+---
+layout: default
+label: 12 · Wrap-up
+---
+
+# Two of them in <span class="dm-accent">code</span>
+
+<DmColumns class="mt-2 code-compare" :gap="16">
+<DmColumn header="Retry policy (3.3)" tone="navy">
+
+```python
+from airflow.sdk import (ExceptionRetryPolicy,
+    RetryAction, RetryRule, task)
+
+@task(
+    retries=5,
+    retry_policy=ExceptionRetryPolicy(rules=[
+        RetryRule(
+            exception="requests.exceptions.HTTPError",
+            retry_delay=timedelta(minutes=5)),
+        RetryRule(exception=ValueError,
+                  action=RetryAction.FAIL),
+    ]),
+)
+def call_api(): ...
+```
+
+A flaky API is worth retrying. Bad data is not: fail it at once.
+
+</DmColumn>
+<DmColumn header="Task loop (3.4)" tone="violet" divider>
+
+```python
+from airflow.sdk import LoopDecision, task, task_group
+
+@task_group
+def refine():
+    @task
+    def improve(*, loop):
+        prev = 1.0 if loop.index == 1 else loop.previous
+        return (prev + 2 / prev) / 2
+    improve()
+
+def good_enough(*, loop):
+    error = abs(loop.result ** 2 - 2)
+    return LoopDecision(stop=error < 1e-6,
+                        reason=f"error {error:.1g}")
+
+refine.loop(max_iterations=10, until=good_enough)
+```
+
+Each iteration is visible in the grid; still a DAG, no cycles.
+
+</DmColumn>
+</DmColumns>
 
 ---
 layout: thanks

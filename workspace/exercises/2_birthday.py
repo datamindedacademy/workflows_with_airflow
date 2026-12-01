@@ -1,6 +1,5 @@
-import datetime as dt
-
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
 
 """
@@ -13,7 +12,8 @@ You'll practice: `schedule` presets vs. cron expressions, aligning
 """
 
 MY_NAME = ...
-MY_BIRTHDAY = dt.datetime(...)
+# Timezone-aware, e.g. pendulum.datetime(1990, 5, 17, tz="Europe/Brussels")
+MY_BIRTHDAY = pendulum.datetime(...)
 
 dag = DAG(
     dag_id="2_happy_birthday_v1",

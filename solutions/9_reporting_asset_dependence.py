@@ -1,7 +1,6 @@
-import datetime as dt
-from airflow import DAG
+import pendulum
+from airflow.sdk import Asset, DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
-from airflow.sdk import Asset
 
 """
 Exercise 9 solution: Cross-DAG dependencies: assets
@@ -10,6 +9,14 @@ Exercise 9 solution: Cross-DAG dependencies: assets
 Setting `schedule=[data_ready]` makes it schedule-on-asset: a new run
 is queued whenever `processing_dag`'s `done` task updates the
 `data_ready` asset via its `outlets`.
+
+BONUS: three processing runs give three reporting runs. Since Airflow
+3.4 a DAG scheduled on a single asset (or on assets combined with `|`)
+gets one run per asset event. Before 3.4, events that arrived while the
+reporting DAG was waiting were folded into one run, and you would
+often have seen fewer. `schedule=[a, b]` and `a & b` still wait for
+every asset and batch the events; to get the old behaviour back
+everywhere, set `[scheduler] batch_asset_events = True`.
 """
 
 data_ready = Asset("s3://bucket_name/ingress/processed.csv")
@@ -20,8 +27,8 @@ processing_dag = DAG(
     description="Processes and stores data",
     default_args={"owner": "Processing Team"},
     schedule="@daily",
-    start_date=dt.datetime(2026, 1, 1),
-    end_date=dt.datetime(2026, 3, 1),
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
 )
 
 with processing_dag:
@@ -36,8 +43,8 @@ reporting_dag = DAG(
     default_args={"owner": "Reporting Team"},
     # No explicit schedule, this DAG is triggered by asset update
     schedule=[data_ready],  # Triggered when the asset is updated
-    start_date=dt.datetime(2025, 1, 1),
-    end_date=dt.datetime(2026, 3, 1),
+    start_date=pendulum.datetime(2025, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
 )
 
 with reporting_dag:

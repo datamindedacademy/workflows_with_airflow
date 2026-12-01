@@ -1,6 +1,7 @@
 import datetime as dt
 
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.operators.python import BranchPythonOperator
@@ -38,8 +39,10 @@ dag = DAG(
     description="On saturdays we run aggregations",
     default_args={"owner": "Airflow"},
     schedule="@daily",
-    start_date=dt.datetime(2026, 1, 1),
-    end_date=dt.datetime(2026, 1, 15),
+    # UTC on purpose: keeps "which weekday is this run?" simple in this exercise.
+    # (The solution explains what changes with a local timezone.)
+    start_date=pendulum.datetime(2026, 1, 1, tz="UTC"),
+    end_date=pendulum.datetime(2026, 1, 15, tz="UTC"),
     catchup=True,
     max_active_runs=3,
 )

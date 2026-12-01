@@ -1,6 +1,7 @@
 import datetime as dt
 
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.operators.python import BranchPythonOperator
@@ -37,6 +38,15 @@ Note that data_interval_start is used rather than logical_date: since
 Airflow 3, logical_date is None for manually triggered runs, whereas
 data_interval_start is always populated.
 
+Why this DAG is in UTC: Airflow always hands you data_interval_start
+(and every other context date) in UTC. In a DAG with
+start_date=pendulum.datetime(..., tz="Europe/Brussels"), the run for
+Saturday 00:00 Brussels time arrives as Friday 23:00 UTC, so
+isoweekday() says Friday. The backfill would still show exactly two
+aggregations -- just on the wrong days -- so the bug hides perfectly.
+With a local timezone, convert first:
+    data_interval_start.in_timezone(dag.timezone).isoweekday()
+
 Two more branch pitfalls worth knowing, not present in this exercise:
 
 * A branch may only steer between its own *direct* downstream tasks.
@@ -55,8 +65,9 @@ dag = DAG(
     description="On saturdays we run aggregations",
     default_args={"owner": "Airflow"},
     schedule="@daily",
-    start_date=dt.datetime(2026, 1, 1),
-    end_date=dt.datetime(2026, 1, 15),
+    # UTC on purpose: see "Why this DAG is in UTC" above.
+    start_date=pendulum.datetime(2026, 1, 1, tz="UTC"),
+    end_date=pendulum.datetime(2026, 1, 15, tz="UTC"),
     catchup=True,
     max_active_runs=3,
 )

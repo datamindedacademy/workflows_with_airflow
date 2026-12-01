@@ -1,6 +1,5 @@
-import datetime as dt
-
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
 
 """
@@ -23,8 +22,8 @@ dag = DAG(
     description="failing tasks",
     default_args={"owner": "Airflow"},
     schedule="@daily",
-    start_date=dt.datetime(2026, 1, 1),
-    end_date=dt.datetime(2026, 3, 1),
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
 )
 
 task_a = BashOperator(

@@ -1,6 +1,5 @@
-import datetime as dt
-
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.python import PythonOperator
 
 """
@@ -67,7 +66,7 @@ with DAG(
     dag_id="solution_10_classical_api",
     description="Classical API with dynamic task mapping",
     schedule="@daily",
-    start_date=dt.datetime(2025, 1, 1),
+    start_date=pendulum.datetime(2025, 1, 1, tz="Europe/Brussels"),
     catchup=False,
     tags=["solution", "classical", "xcom", "dynamic"],
 ) as dag:

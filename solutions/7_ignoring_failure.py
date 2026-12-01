@@ -11,10 +11,10 @@ upstream task.
 import datetime as dt
 import random
 
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG, TriggerRule
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.operators.python import BranchPythonOperator, PythonOperator
-from airflow.utils.trigger_rule import TriggerRule
 
 default_args = {
     "owner": "Airflow",
@@ -28,8 +28,8 @@ dag = DAG(
     default_args=default_args,
     schedule="@daily",
     catchup=True,
-    start_date=dt.datetime(2026, 1, 1),
-    end_date=dt.datetime(2026, 3, 1),
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
     max_active_runs=3,
 )
 

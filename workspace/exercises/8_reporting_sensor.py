@@ -1,6 +1,5 @@
-import datetime as dt
-
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.sensors.external_task import ExternalTaskSensor
 
@@ -24,8 +23,8 @@ processing_dag = DAG(
     description="Processes and stores data",
     default_args={"owner": "Processing Team"},
     schedule="@daily",
-    start_date=dt.datetime(2026, 1, 1),
-    end_date=dt.datetime(2026, 3, 1),
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
 )
 
 reporting_dag = DAG(
@@ -33,8 +32,8 @@ reporting_dag = DAG(
     description="Generates and sends reports",
     default_args={"owner": "Reporting Team"},
     schedule="0 6 * * *",
-    start_date=dt.datetime(2025, 1, 1),
-    end_date=dt.datetime(2026, 3, 1),
+    start_date=pendulum.datetime(2025, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
 )
 
 with processing_dag:

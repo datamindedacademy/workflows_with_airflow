@@ -10,11 +10,18 @@ for one of them to be successfully finished.
 You'll practice: building on exercise 6's trigger rules, now combined
 with retries and a random branch, so you also see how a task's retry
 attempts interact with the trigger rule of whatever comes after it.
+
+Reading retries in the UI: as soon as an attempt fails, the task goes
+to "up_for_retry" and the grid already shows the *next* try number. The
+failed attempt and its log are under the previous try. Inside the task
+nothing changes: `ti.try_number` is 1 on the first attempt, 2 on the
+second.
 """
 import datetime as dt
 import random
 
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.operators.python import BranchPythonOperator, PythonOperator
 
@@ -29,8 +36,8 @@ dag = DAG(
     description="Many tasks in parallel",
     default_args=default_args,
     schedule="@daily",
-    start_date=dt.datetime(2026, 1, 1),
-    end_date=dt.datetime(2026, 3, 1),
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
     max_active_runs=3,
     catchup=True
 )

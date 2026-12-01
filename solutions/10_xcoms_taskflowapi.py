@@ -1,5 +1,4 @@
-import datetime as dt
-
+import pendulum
 from airflow.sdk import dag, task
 
 """
@@ -17,7 +16,7 @@ Key concepts demonstrated:
     dag_id="solution_10_taskflow_dynamic",
     description="TaskFlow API and Dynamic Task Mapping",
     schedule="@daily",
-    start_date=dt.datetime(2025, 1, 1),
+    start_date=pendulum.datetime(2025, 1, 1, tz="Europe/Brussels"),
     catchup=False,
     tags=["solution", "taskflow", "dynamic"],
 )

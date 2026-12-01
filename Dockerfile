@@ -1,3 +1,3 @@
-FROM apache/airflow:3.1.6
+FROM apache/airflow:3.4.0
 
 USER airflow
