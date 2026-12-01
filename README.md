@@ -66,8 +66,8 @@ The exercises build on each other in the order below: scheduling and
 templating first (2-3), then DAG-authoring patterns (4), then branching,
 trigger rules and retries (5-7), then cross-DAG dependencies (8-9), ending
 with XComs/TaskFlow (10) and Connections & Hooks (11) as the most advanced,
-self-contained topics. Exercise 12 is an extra for fast finishers; the
-slides don't cover it.
+self-contained topics. Exercises 9b and 12 are extras for fast finishers; the
+slides don't teach them.
 
 | # | Exercise | Topic | Concepts |
 |---|---|---|---|
@@ -81,6 +81,7 @@ slides don't cover it.
 | 7 | `7_ignoring_failure` | Trigger rules with retries & branching | How retries interact with trigger rules, recombining a branch's skipped/succeeded paths |
 | 8 | `8_reporting_sensor` | Cross-DAG dependencies: sensors | `ExternalTaskSensor`, why schedules/start_dates must line up across DAGs |
 | 9 | `9_reporting_asset_dependence` | Cross-DAG dependencies: assets | Event-driven/data-aware scheduling (`Asset`/outlets), contrast with interval-based scheduling |
+| 9b | `9b_reporting_asset_decorator` *(stretch)* | Asset-first pipelines | Rebuilding exercise 9 with the `@asset` decorator, asset-to-asset scheduling |
 | 10 | `10_xcoms_classicapi` / `10_xcoms_taskflowapi` | XComs & dynamic task mapping | Passing data via XCom, `.expand()`, classical API vs. TaskFlow API |
 | 11 | `11_connections_and_hooks` | Connections & Hooks | Airflow Connections, `PostgresHook`, why hardcoded credentials in a DAG file are a security review finding |
 | 12 | `12_remembering` *(extra)* | How Airflow remembers | XCom vs. `task_state_store` (across retries) vs. `asset_state_store` (across runs), watermarks for incremental loads |

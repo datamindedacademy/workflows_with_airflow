@@ -98,7 +98,15 @@ label: 1 · Orchestration
 
 <div class="mt-4">
 
-A workflow scheduler for batch jobs, originally built at Airbnb, now mostly maintained by Astronomer. **Airflow 3** is the current major version, and this course runs 3.4.
+A workflow scheduler for batch jobs, originally built at Airbnb. Today it is a community-governed Apache Software Foundation project; Astronomer is its largest corporate contributor. **Airflow 3** is the current major version, and this course runs 3.4.
+
+<!--
+Who maintains Airflow (measured December 2026 on apache/airflow, 8,970 commits in the last year):
+ASF governance means the PMC (~44 people) and committers act as individuals, never as companies.
+Astronomer employs many core committers, about a quarter of the PMC and the release manager of
+3.2-3.4, and authored at least ~21% of commits (~27% of core). The most active committer is
+independent; AWS ~4%; roughly a thousand other contributors make up the rest.
+-->
 
 </div>
 
@@ -1738,6 +1746,11 @@ layout: statement
 <p class="exercise-path"><code>9_reporting_asset_dependence</code></p>
 </div>
 </div>
+
+<!--
+Stretch for fast finishers: 9b_reporting_asset_decorator rebuilds exercise 9 with the @asset
+decorator (one function per asset, no DAG or outlets written by hand).
+-->
 
 ---
 layout: section

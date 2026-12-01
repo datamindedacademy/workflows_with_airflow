@@ -20,6 +20,9 @@ BONUS: once it works, trigger the processing DAG three times in quick
 succession. How many reporting runs do you get? (Since Airflow 3.4 a
 DAG scheduled on a single asset gets one run per asset update; before,
 updates that arrived close together were folded into a single run.)
+
+STRETCH: done early? Rebuild this pipeline with the @asset decorator in
+9b_reporting_asset_decorator.py.
 """
 
 data_ready = Asset("s3://bucket_name/ingress/processed.csv")
