@@ -76,17 +76,19 @@ label: 1 · Orchestration
 
 # Why a scheduler? A workflow triggered at a <span class="dm-accent">definite time</span>
 
-```mermaid {scale: 0.65}
+```mermaid {scale: 0.85}
 flowchart LR
-    A[Scrape stock Net Asset Values] --> B[Run technical analyses]
-    A --> C[Scrape related news]
-    C --> D[Run sentiment analysis]
-    B --> E[Create report]
+    A[Scrape stock<br/>Net Asset Values] --> B[Run technical<br/>analyses]
+    A --> C[Scrape related<br/>news]
+    C --> D[Run sentiment<br/>analysis]
+    B --> E[Create<br/>report]
     D --> E
-    E --> F[GO / NOGO decision to buy]
+    E --> F[GO / NOGO<br/>decision to buy]
 ```
 
-<p class="mt-8 text-lg">Run daily, at 08h, but not in the weekends.</p>
+<DmBanner tone="violet" icon="i-mdi-calendar-clock" class="mt-6">
+Run daily, at 08h, but not in the weekends.
+</DmBanner>
 
 ---
 layout: default
@@ -96,9 +98,7 @@ label: 1 · Orchestration
 
 # What is Airflow, and <span class="dm-accent">why?</span>
 
-<div class="mt-4">
-
-A workflow scheduler for batch jobs, originally built at Airbnb. Today it is a community-governed Apache Software Foundation project; Astronomer is its largest corporate contributor. **Airflow 3** is the current major version, and this course runs 3.4.
+<p class="dm-lead mt-3">A workflow scheduler for batch jobs, originally built at Airbnb. Today it is a community-governed Apache Software Foundation project; Astronomer is its largest corporate contributor. <b>Airflow 3</b> is the current major version, and this course runs 3.4.</p>
 
 <!--
 Who maintains Airflow (measured December 2026 on apache/airflow, 8,970 commits in the last year):
@@ -108,18 +108,25 @@ Astronomer employs many core committers, about a quarter of the PMC and the rele
 independent; AWS ~4%; roughly a thousand other contributors make up the rest.
 -->
 
-</div>
-
-<div class="mt-6">
-
-- Open-source automation of batch workflows
-- Workflows are **Python code**, with its whole ecosystem available
-- Kept in version control, deployed through CI/CD
-- Extend it with your own operators, hooks and plugins
-- Ready-made operators for Spark, SQL, Kubernetes, the big clouds, …
-- A large community, so most problems are already answered somewhere
-- A UI that tells you what ran, what failed, and how long it took
-
+<div class="dm-cards dm-cards--tight">
+<DmInfoCard icon="i-mdi-open-source-initiative" title="Open source">
+Automation of batch workflows.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-language-python" title="Workflows are Python code">
+The whole Python ecosystem is available. Kept in version control, deployed through CI/CD.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-puzzle-outline" title="Extensible" iconTone="navy">
+Add your own operators, hooks and plugins.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-package-variant-closed" title="Ready-made operators" iconTone="navy">
+For Spark, SQL, Kubernetes, the big clouds, and more.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-account-group-outline" title="Large community">
+Most problems are already answered somewhere.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-monitor-dashboard" title="A UI that tells you">
+What ran, what failed, and how long it took.
+</DmInfoCard>
 </div>
 
 ---
@@ -239,21 +246,24 @@ label: 1 · Orchestration
 <DmPhase label="Send report" />
 </DmProcess>
 
-<DmColumns class="mt-8" :gap="16">
-<DmColumn tone="plain">
+<div class="dm-cards dm-cards--4 mt-8">
+<DmInfoCard icon="i-mdi-format-list-numbered" title="Steps">
+In a defined <b>order</b>.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-graph-outline" title="A graph">
+Entities with relationships: nodes and edges.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-arrow-right-bold-outline" title="Direction" iconTone="navy">
+Between the nodes.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-sync-off" title="Acyclic" iconTone="navy">
+No revisiting nodes.
+</DmInfoCard>
+</div>
 
-- **Steps**, in a defined **order**
-- A **graph**: entities with relationships (nodes & edges)
-- **Direction** between the nodes
-
-</DmColumn>
-<DmColumn tone="plain" divider>
-
-- **Acyclic**: no revisiting nodes
-- Stays **high-level**: it describes the *what*, not the *how*
-
-</DmColumn>
-</DmColumns>
+<DmBanner tone="violet" icon="i-mdi-eye-outline" class="mt-6">
+It stays <b>high-level</b>: it describes the <i>what</i>, not the <i>how</i>.
+</DmBanner>
 
 ---
 layout: default
@@ -273,29 +283,21 @@ label: 1 · Orchestration
 
 # Tasks come in all shapes and <span class="dm-accent">sizes</span>
 
-<DmColumns class="mt-6" :gap="16">
-<DmColumn tone="plain">
-
-- Train a model on a GPU
-- Query an API
-- Execute a Spark job
-- Execute ML inference
-- Load, clean and store a dataframe
-- Read from an API and store in a bucket
-
-</DmColumn>
-<DmColumn tone="plain" divider>
-
-- Read from a bucket and store in Snowflake
-- Create a PDF
-- Execute SQL on Snowflake
-- Send an email
-- Call an LLM
-- Run a Docker container
-- Join 2 parquet tables and aggregate
-
-</DmColumn>
-</DmColumns>
+<div class="dm-chips">
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-chip dm-chip-glyph"></div></div>Train a model on a GPU</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-api dm-chip-glyph"></div></div>Query an API</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-lightning-bolt dm-chip-glyph"></div></div>Execute a Spark job</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-brain dm-chip-glyph"></div></div>Execute ML inference</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-table-edit dm-chip-glyph"></div></div>Load, clean and store a dataframe</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-cloud-upload-outline dm-chip-glyph"></div></div>Read from an API and store in a bucket</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-snowflake dm-chip-glyph"></div></div>Read from a bucket and store in Snowflake</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-file-pdf-box dm-chip-glyph"></div></div>Create a PDF</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-database-search-outline dm-chip-glyph"></div></div>Execute SQL on Snowflake</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-email-outline dm-chip-glyph"></div></div>Send an email</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-robot-outline dm-chip-glyph"></div></div>Call GPT-4</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-docker dm-chip-glyph"></div></div>Run a Docker container</div>
+<div class="dm-chip"><div class="dm-chip-icon"><div class="i-mdi-table-merge-cells dm-chip-glyph"></div></div>Join 2 parquet tables and aggregate</div>
+</div>
 
 ---
 layout: section
@@ -310,21 +312,23 @@ label: 2 · Architecture
 
 # Why Airflow <span class="dm-accent">3?</span>
 
-<DmColumns class="mt-6" :gap="16">
-<DmColumn tone="plain">
-
-- **Decoupled architecture**: the Task SDK means workers no longer need full DAG file access
-- **Performance boost**: removes "parsing loop" bottlenecks for near-instant task startup
-- **Massive scalability**: designed for millions of daily tasks with a lighter footprint
-
-</DmColumn>
-<DmColumn tone="plain" divider>
-
-- **Data-first design**: first-class support for Data Assets and event-driven scheduling
-- **Enhanced DevEx**: a modernized UI and improved local development experience
-
-</DmColumn>
-</DmColumns>
+<div class="dm-cards dm-cards--lg mt-6">
+<DmInfoCard icon="i-mdi-lan-disconnect" title="Decoupled architecture">
+The Task SDK means workers no longer need full DAG file access.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-rocket-launch-outline" title="Performance boost">
+Removes "parsing loop" bottlenecks for near-instant task startup.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-arrow-expand-all" title="Massive scalability">
+Designed for millions of daily tasks with a lighter footprint.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-database-outline" title="Data-first design" iconTone="navy">
+First-class support for Data Assets and event-driven scheduling.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-monitor-dashboard" title="Enhanced DevEx" iconTone="navy">
+A modernized UI and improved local development experience.
+</DmInfoCard>
+</div>
 
 ---
 layout: default
@@ -336,18 +340,64 @@ label: 2 · Architecture
 <DmColumns class="mt-4" :gap="16">
 <DmColumn header="Airflow 2" tone="navy">
 
-<img src="/img/airflow2-architecture.png" alt="Airflow 2 architecture: schedulers, DAG processors, workers and triggerers all have direct access to the metadata database" style="height: 240px; width: 100%; object-fit: contain" />
+<svg class="dm-arch" viewBox="0 0 460 280" width="400" height="244" style="font-family: inherit" role="img" aria-label="Airflow 2 architecture: the scheduler with its executor, the web server, the DAG processor, the triggerer and the workers all have direct access to the metadata database">
+  <defs><marker id="a2c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#fc6b51"/></marker><marker id="a2v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#543edc"/></marker></defs>
+  <rect x="8" y="22" width="128" height="48" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
+  <text x="72.0" y="44.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Scheduler</text><text x="72.0" y="60.0" text-anchor="middle" fill="#080635" style="font-size: 11.5px; opacity: .85">with executor</text>
+  <rect x="8" y="92" width="128" height="44" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
+  <text x="72.0" y="119.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Web server</text>
+  <rect x="8" y="160" width="128" height="44" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
+  <text x="72.0" y="187.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">DAG processor</text>
+  <rect x="324" y="22" width="128" height="44" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
+  <text x="388.0" y="49.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Triggerer</text>
+  <rect x="324" y="92" width="128" height="44" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
+  <text x="388.0" y="119.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Workers</text>
+  <path d="M196 102 v44 a34 12 0 0 0 68 0 v-44" fill="#080635"/>
+  <ellipse cx="230" cy="102" rx="34" ry="12" fill="#36288f" stroke="#fff" stroke-width="1.5"/>
+  <text x="230" y="130" text-anchor="middle" fill="#fff" style="font-size: 12px; font-weight: 700">Metadata</text>
+  <text x="230" y="144" text-anchor="middle" fill="#fff" style="font-size: 12px; font-weight: 700">database</text>
+  <line x1="136" y1="52" x2="190" y2="100" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a2c)"/>
+  <line x1="136" y1="114" x2="190" y2="128" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a2c)"/>
+  <line x1="136" y1="182" x2="192" y2="150" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a2c)"/>
+  <line x1="324" y1="44" x2="270" y2="100" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a2c)"/>
+  <line x1="324" y1="114" x2="270" y2="128" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a2c)"/>
+  <text x="230" y="254" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Every component talks to the database directly</text>
+</svg>
 
 </DmColumn>
 <DmColumn header="Airflow 3" tone="violet" divider>
 
-<img src="/img/airflow3-architecture.png" alt="Airflow 3 architecture: an API server mediates all access to the metadata database via the Task SDK" style="height: 240px; width: 100%; object-fit: contain" />
+<svg class="dm-arch" viewBox="0 0 460 280" width="400" height="244" style="font-family: inherit" role="img" aria-label="Airflow 3 architecture: the scheduler and the DAG processor access the metadata database directly; workers and the triggerer go through the API server using the Task SDK, and only the API server touches the database on their behalf">
+  <defs><marker id="a3c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#fc6b51"/></marker><marker id="a3v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#543edc"/></marker></defs>
+  <rect x="8" y="22" width="128" height="48" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
+  <text x="72.0" y="44.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Scheduler</text><text x="72.0" y="60.0" text-anchor="middle" fill="#080635" style="font-size: 11.5px; opacity: .85">with executor</text>
+  <rect x="8" y="92" width="128" height="44" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
+  <text x="72.0" y="119.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">DAG processor</text>
+  <path d="M196 32 v44 a34 12 0 0 0 68 0 v-44" fill="#080635"/>
+  <ellipse cx="230" cy="32" rx="34" ry="12" fill="#36288f" stroke="#fff" stroke-width="1.5"/>
+  <text x="230" y="60" text-anchor="middle" fill="#fff" style="font-size: 12px; font-weight: 700">Metadata</text>
+  <text x="230" y="74" text-anchor="middle" fill="#fff" style="font-size: 12px; font-weight: 700">database</text>
+  <rect x="170" y="166" width="120" height="44" rx="9" fill="#543edc" stroke="#543edc" stroke-width="1.5"/>
+  <text x="230.0" y="186.0" text-anchor="middle" fill="#fff" style="font-size: 14px; font-weight: 700">API server</text><text x="230.0" y="202.0" text-anchor="middle" fill="#fff" style="font-size: 11.5px; opacity: .85">also serves the UI</text>
+  <rect x="324" y="100" width="128" height="44" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
+  <text x="388.0" y="127.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Triggerer</text>
+  <rect x="324" y="166" width="128" height="44" rx="9" fill="#e9edff" stroke="#cacdf9" stroke-width="1.5"/>
+  <text x="388.0" y="193.0" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Workers</text>
+  <line x1="136" y1="48" x2="190" y2="52" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a3c)"/>
+  <line x1="136" y1="114" x2="192" y2="84" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a3c)"/>
+  <line x1="230" y1="166" x2="230" y2="102" style="stroke-width: 2.5px" stroke="#fc6b51" marker-end="url(#a3c)"/>
+  <line x1="324" y1="188" x2="292" y2="188" style="stroke-width: 2.5px" stroke="#543edc" marker-end="url(#a3v)"/>
+  <line x1="324" y1="134" x2="290" y2="172" style="stroke-width: 2.5px" stroke="#543edc" marker-end="url(#a3v)"/>
+  <text x="230" y="254" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">Only the API server, scheduler and DAG processor</text>
+  <text x="230" y="272" text-anchor="middle" fill="#080635" style="font-size: 14px; font-weight: 700">touch the database</text>
+  <text x="392" y="226" text-anchor="middle" fill="#543edc" style="font-size: 11.5px; font-weight: 700">via the Task SDK</text>
+</svg>
 
 </DmColumn>
 </DmColumns>
 
-<DmBanner tone="violet" icon="i-mdi-shield-lock-outline" class="mt-6">
-In Airflow 3, user-defined code no longer has direct access to the metadata database. Everything goes through the API server / Task SDK.
+<DmBanner tone="violet" icon="i-mdi-shield-lock-outline" class="mt-3">
+In Airflow 3, user-defined code no longer has direct access to the metadata database: everything goes through the API server / Task SDK.
 </DmBanner>
 
 ---
@@ -406,25 +456,19 @@ label: 2 · Architecture
 
 # Which of those you actually <span class="dm-accent">touch</span>
 
-<DmColumns class="mt-6" :gap="16">
-<DmColumn header="Authoring" tone="navy">
-
-Write Python files into the **DAG bundle**: for us, a folder; in production usually a git repository the DAG processor syncs.
-
-</DmColumn>
-<DmColumn header="Operating" tone="violet" divider>
-
-The **UI**, served by the API server and backed by the metadata database. Trigger, inspect, clear, backfill.
-
-</DmColumn>
-<DmColumn header="Rarely" tone="navy" divider>
-
+<div class="dm-cards dm-cards--lg mt-6">
+<DmInfoCard icon="i-mdi-file-edit-outline" title="Authoring">
+Write Python files into the <b>DAG bundle</b>: for us, a folder; in production usually a git repository the DAG processor syncs.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-monitor-dashboard" title="Operating">
+The <b>UI</b>, served by the API server and backed by the metadata database. Trigger, inspect, clear, backfill.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-server-outline" title="Rarely" iconTone="navy">
 Scheduler, executor and workers are infrastructure. The CLI and scheduler logs are for when something is genuinely wrong.
+</DmInfoCard>
+</div>
 
-</DmColumn>
-</DmColumns>
-
-<DmBanner tone="violet" icon="i-mdi-source-branch" class="mt-8">
+<DmBanner tone="violet" icon="i-mdi-source-branch" class="mt-6">
 Airflow 3 tracks the <b>version</b> of the DAG each run used. A run finishes against the code it started with, even if you deploy mid-run, and the UI shows you which version that was.
 </DmBanner>
 
@@ -564,12 +608,26 @@ label: 4 · Building a DAG
 <DmColumns class="mt-4" :gap="20">
 <DmColumn tone="plain" class="col-w2">
 
-- Each DAG has a schedule and a unique `dag_id`
-- Each DAG has at least one task
-- Each task belongs to a DAG and has a unique `task_id`
-- Each task is an instance of an operator
-- Tasks run only when all upstream tasks succeeded by default, but this is configurable via `trigger_rule` (e.g. `trigger_rule="one_failed"`)
-- Many operator types exist: `BashOperator`, `PythonOperator`, `KubernetesPodOperator`, `SSHOperator`, … and you can make your own
+<div class="dm-cards dm-cards--2">
+<DmInfoCard icon="i-mdi-calendar-clock" title="Schedule and id">
+Each DAG has a schedule and a unique <code>dag_id</code>.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-checkbox-marked-outline" title="At least one task">
+Each DAG has at least one task.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-identifier" title="Unique task_id" iconTone="navy">
+Each task belongs to a DAG and has a unique <code>task_id</code>.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-cog-outline" title="Task = operator" iconTone="navy">
+Each task is an instance of an operator.
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-source-merge" title="Trigger rule">
+Tasks run only when all upstream tasks succeeded by default, but this is configurable via <code>trigger_rule</code> (e.g. <code>trigger_rule="one_failed"</code>).
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-toolbox-outline" title="Many operators">
+<code>BashOperator</code>, <code>PythonOperator</code>, <code>KubernetesPodOperator</code>, <code>SSHOperator</code>, … and you can make your own.
+</DmInfoCard>
+</div>
 
 </DmColumn>
 <DmColumn tone="plain" divider class="col-w1">
@@ -607,11 +665,9 @@ with DAG(
     retrieve >> process >> store
 ```
 
-<div class="mt-4">
-
-`dag_id`s and `task_id`s must be unique so you can reference them (e.g. from an `ExternalTaskSensor`). 💡 Don't repeat strings all over the place: imagine fixing a typo. IDEs can autorename objects, but not standalone strings.
-
-</div>
+<DmBanner tone="authentic" icon="i-mdi-lightbulb-on-outline" class="mt-5">
+Each <code>dag_id</code> and <code>task_id</code> must be unique so you can reference them (e.g. from an <code>ExternalTaskSensor</code>). Don't repeat strings all over the place: imagine fixing a typo. IDEs can autorename objects, but not standalone strings.
+</DmBanner>
 
 ---
 layout: default
@@ -619,6 +675,9 @@ label: 4 · Building a DAG
 ---
 
 # The Python Operator executes a Python callable on a <span class="dm-accent">worker</span>
+
+<DmColumns class="mt-3" :gap="20">
+<DmColumn tone="plain" class="col-w2">
 
 ```python
 import pendulum
@@ -640,8 +699,15 @@ with DAG(
     )
 ```
 
-<p class="mt-4"><code>airflow.sdk</code> is the Airflow 3 public interface: the Task SDK. It is what workers get, and it is where <code>DAG</code>, <code>task</code>, <code>chain</code>, <code>Asset</code> and friends now live.</p>
+</DmColumn>
+<DmColumn tone="plain" divider class="col-w1">
 
+<DmInfoCard icon="i-mdi-package-variant-closed" title="airflow.sdk">
+The Airflow 3 public interface, the Task SDK. It is what workers get, and it is where <code>DAG</code>, <code>task</code>, <code>chain</code>, <code>Asset</code> and friends now live.
+</DmInfoCard>
+
+</DmColumn>
+</DmColumns>
 ---
 layout: default
 label: 4 · Building a DAG
