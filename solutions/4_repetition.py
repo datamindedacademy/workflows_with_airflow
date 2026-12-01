@@ -25,7 +25,8 @@ with DAG(
     default_args={"owner": "Airflow"},
     schedule="@daily",
     start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
-    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 1, 7, tz="Europe/Brussels"),
+    catchup=True,  # a fixed window in the past: always the same 7 runs
 ):
     left = [create_task(x) for x in "abcd"]
     right = [create_task(x) for x in "efgh"]

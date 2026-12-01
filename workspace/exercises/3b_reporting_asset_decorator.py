@@ -1,7 +1,7 @@
 """
-Exercise 9b (stretch): the same pipeline, written asset-first
+Exercise 3b (stretch): the same pipeline, written asset-first
 
-In exercise 9 you wrote two DAGs and connected them through an Asset:
+In exercise 3 you wrote two DAGs and connected them through an Asset:
 the processing DAG's `done` task listed the asset in its `outlets`, and
 the reporting DAG used `schedule=[data_ready]`.
 
@@ -10,7 +10,7 @@ happen to update data, you describe the *data* and how to build it. An
 `@asset`-decorated function is a complete DAG with a single task, named
 after the function, that updates the asset when it succeeds.
 
-Your task: rebuild exercise 9 with two `@asset` functions below.
+Your task: rebuild exercise 3 with two `@asset` functions below.
 
 You'll practice: the `@asset` decorator, asset-to-asset scheduling, and
 comparing asset-first with task-first pipelines.
@@ -27,7 +27,7 @@ Deploy the file, unpause both DAGs, trigger `processed_data` by hand and
 watch `daily_report` start by itself. Then open the Assets view.
 
 Questions to answer for yourself:
-- Exercise 9 had two tasks per DAG (process_data >> done, and
+- Exercise 3 had two tasks per DAG (process_data >> done, and
   generate_report >> send_report). Where did they go?
 - When would you keep the classic DAG with `outlets=` instead?
 """

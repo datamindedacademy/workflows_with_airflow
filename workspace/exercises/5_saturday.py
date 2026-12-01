@@ -15,8 +15,8 @@ is not working correctly. Do you see what's wrong?
 
 You'll practice: `catchup=True`, backfill windows, and telling the DAG's
 logical/execution date apart from wall-clock `datetime.now()` -- the
-same distinction exercise 3's Jinja template relied on, except this time
-nothing reminds you to use it. Along the way you'll also use branching
+same distinction the catchup and backfill slides warned about, except
+this time nothing reminds you of it. Along the way you'll also use branching
 and trigger rules: what a branch does to the arm it does not take, and
 which trigger rule lets the tasks after the branch still run.
 

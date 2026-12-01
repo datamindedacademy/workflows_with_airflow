@@ -122,6 +122,19 @@
 .ex-item .exercise-path { align-self: flex-start; font-size: 14px; }
 .ex-grid--single .ex-item .exercise-path { align-self: center; }
 
+/* Lab blocks: up to four exercises on one slide, as a compact 2x2 grid. */
+.ex-grid--quad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+  max-width: 860px;
+  margin: 18px auto 0;
+}
+.ex-grid--quad .ex-item { max-width: none; padding: 12px 18px; }
+.ex-grid--quad .ex-name { font-size: 18px; margin-bottom: 4px; }
+.ex-grid--quad .ex-desc { font-size: 13px; line-height: 1.35; margin-bottom: 6px; }
+.ex-grid--quad .ex-item .exercise-path { font-size: 12px; }
+
 /* Reference tables: keep inline code from outgrowing the surrounding cell text. */
 .dm-table td code { font-size: 14px; }
 

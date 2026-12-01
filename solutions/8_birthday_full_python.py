@@ -4,7 +4,7 @@ from airflow.providers.standard.operators.python import PythonOperator
 from pendulum import datetime
 
 """
-Exercise 3 solution (pure Python variant): Templating with Jinja
+Exercise 8 solution (pure Python variant): Templating with Jinja
 
 Instead of a Jinja template string, this version requests `dag` and
 `data_interval_end` as parameters on the callable -- Airflow injects
@@ -31,7 +31,7 @@ def years_today(name, dag, data_interval_end):
 
 
 with DAG(
-    dag_id="solution_3_happy_birthday_python_v3",
+    dag_id="solution_8_happy_birthday_python_v3",
     description="Wishes you a happy birthday",
     default_args={"owner": "Airflow"},
     schedule="0 0 4 8 *",

@@ -62,26 +62,26 @@ docker compose run airflow-cli bash
 
 ## Exercises
 
-The exercises build on each other in the order below: scheduling and
-templating first (2-3), then DAG-authoring patterns (4), then branching,
-trigger rules and retries (5-7), then cross-DAG dependencies (8-9), ending
-with XComs/TaskFlow (10) and Connections & Hooks (11) as the most advanced,
-self-contained topics. Exercises 9b and 12 are extras for fast finishers; the
-slides don't teach them.
+The exercises build on each other in the order below: scheduling, including
+event-driven scheduling with assets, first (2-3), then DAG-authoring
+patterns, branching, trigger rules and retries (4-7), then templating,
+cross-DAG sensors, XComs/TaskFlow and Connections & Hooks (8-11). The slides
+group them into five stops: 0, 1, 2-3, 4-7 and 8-11. Exercises 3b and 12 are
+extras for fast finishers; the slides don't teach them.
 
 | # | Exercise | Topic | Concepts |
 |---|---|---|---|
 | 0 | `0_hello_airflow` | Your first DAG | DAG object, operators, task dependencies, deploying a DAG file |
 | 1 | `1_investing` | Top-level code cost | DAG-file parsing cost, why heavy work at import time slows the DAG processor |
 | 2 | `2_birthday` | Scheduling basics | `schedule` presets vs. cron expressions, aligning `start_date`, `catchup=False` |
-| 3 | `3_birthday_full` | Templating with Jinja | Jinja-templated fields, `data_interval_end` (logical date) vs. wall-clock time |
+| 3 | `3_reporting_asset_dependence` | Event-driven scheduling with assets | Data-aware scheduling (`Asset`/outlets), contrast with exercise 2's cron schedule |
+| 3b | `3b_reporting_asset_decorator` *(stretch)* | Asset-first pipelines | Rebuilding exercise 3 with the `@asset` decorator, asset-to-asset scheduling |
 | 4 | `4_repetition` | DRY DAGs | Generating tasks/dependencies programmatically instead of copy-pasting |
 | 5 | `5_saturday` | Catchup, backfills & branching | `catchup=True`, backfill windows, logical/execution date vs. `datetime.now()`, skipped vs. failed states, joining a branch |
 | 6 | `6_failing_tasks` | Trigger rules | Default `ALL_SUCCESS`, `ALL_DONE`/`ONE_SUCCESS`, letting downstream work survive an upstream failure |
 | 7 | `7_ignoring_failure` | Trigger rules with retries & branching | How retries interact with trigger rules, recombining a branch's skipped/succeeded paths |
-| 8 | `8_reporting_sensor` | Cross-DAG dependencies: sensors | `ExternalTaskSensor`, why schedules/start_dates must line up across DAGs |
-| 9 | `9_reporting_asset_dependence` | Cross-DAG dependencies: assets | Event-driven/data-aware scheduling (`Asset`/outlets), contrast with interval-based scheduling |
-| 9b | `9b_reporting_asset_decorator` *(stretch)* | Asset-first pipelines | Rebuilding exercise 9 with the `@asset` decorator, asset-to-asset scheduling |
+| 8 | `8_birthday_full` | Templating with Jinja | Jinja-templated fields, `data_interval_end` (the run's date) vs. wall-clock time |
+| 9 | `9_reporting_sensor` | Cross-DAG dependencies: sensors | `ExternalTaskSensor`, why schedules must line up across DAGs, `execution_delta` |
 | 10 | `10_xcoms_classicapi` / `10_xcoms_taskflowapi` | XComs & dynamic task mapping | Passing data via XCom, `.expand()`, classical API vs. TaskFlow API |
 | 11 | `11_connections_and_hooks` | Connections & Hooks | Airflow Connections, `PostgresHook`, why hardcoded credentials in a DAG file are a security review finding |
 | 12 | `12_remembering` *(extra)* | How Airflow remembers | XCom vs. `task_state_store` (across retries) vs. `asset_state_store` (across runs), watermarks for incremental loads |
@@ -93,7 +93,7 @@ structure, scheduling, templating, trigger rules, cross-DAG
 dependencies, XComs, and Connections & Hooks. A few more core Airflow
 concepts are worth exploring on your own from here:
 
-- **Sensor mechanics** — go back to `8_reporting_sensor` and make its
+- **Sensor mechanics** — go back to `9_reporting_sensor` and make its
   `ExternalTaskSensor` deferrable with `deferrable=True`. Compare how
   that behaves versus the default `poke` mode: the task goes to the
   *deferred* state and hands the waiting to the triggerer, freeing its

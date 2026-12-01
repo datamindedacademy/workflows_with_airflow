@@ -3,12 +3,17 @@ from airflow.sdk import Asset, DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
 
 """
-Exercise 9 solution: Cross-DAG dependencies: assets
+Exercise 3 solution: Event-driven scheduling with assets
 
 `reporting_dag` was missing a `schedule` entirely, so it never ran.
 Setting `schedule=[data_ready]` makes it schedule-on-asset: a new run
 is queued whenever `processing_dag`'s `done` task updates the
 `data_ready` asset via its `outlets`.
+
+The three backfilled updates from before the fix do not produce reports:
+a DAG only reacts to asset updates that happen while it is unpaused and
+scheduled on that asset. Asset scheduling is about *new* data arriving,
+not a replay of history; trigger the processing DAG to see it work.
 
 BONUS: three processing runs give three reporting runs. Since Airflow
 3.4 a DAG scheduled on a single asset (or on assets combined with `|`)
@@ -23,12 +28,13 @@ data_ready = Asset("s3://bucket_name/ingress/processed.csv")
 
 # Processing DAG - produces the asset
 processing_dag = DAG(
-    dag_id="solution_9_processing_pipeline",
+    dag_id="solution_3_processing_pipeline",
     description="Processes and stores data",
     default_args={"owner": "Processing Team"},
     schedule="@daily",
     start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
-    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 1, 3, tz="Europe/Brussels"),
+    catchup=True,  # a fixed window in the past: always the same 3 runs
 )
 
 with processing_dag:
@@ -38,13 +44,11 @@ with processing_dag:
 
 # Reporting DAG - scheduled to run when the asset is updated
 reporting_dag = DAG(
-    dag_id="solution_9_reporting_pipeline",
+    dag_id="solution_3_reporting_pipeline",
     description="Generates and sends reports",
     default_args={"owner": "Reporting Team"},
-    # No explicit schedule, this DAG is triggered by asset update
-    schedule=[data_ready],  # Triggered when the asset is updated
-    start_date=pendulum.datetime(2025, 1, 1, tz="Europe/Brussels"),
-    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
+    schedule=[data_ready],  # runs whenever the asset is updated
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
 )
 
 with reporting_dag:

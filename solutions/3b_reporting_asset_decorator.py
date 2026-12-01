@@ -1,5 +1,5 @@
 """
-Exercise 9b solution: the same pipeline, written asset-first
+Exercise 3b solution: the same pipeline, written asset-first
 
 Two decorated functions replace two DAGs, four tasks, an Asset object and
 an outlets/schedule pair. Airflow creates one DAG per asset, named after
@@ -27,7 +27,7 @@ from airflow.sdk import asset
 @asset(
     uri="s3://bucket_name/ingress/processed.csv",
     schedule="@daily",
-    dag_id="solution_9b_processed_data",  # only so it can sit next to your version
+    dag_id="solution_3b_processed_data",  # only so it can sit next to your version
 )
 def processed_data(self):
     print(f"Processing data and storing it at {self.uri}")
@@ -36,7 +36,7 @@ def processed_data(self):
 @asset(
     uri="s3://bucket_name/reports/daily_report.pdf",
     schedule=processed_data,
-    dag_id="solution_9b_daily_report",
+    dag_id="solution_3b_daily_report",
 )
 def daily_report(self, processed_data):
     print(f"Generating {self.uri} from {processed_data.uri}")

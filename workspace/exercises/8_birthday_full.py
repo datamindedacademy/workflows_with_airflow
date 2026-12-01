@@ -3,14 +3,14 @@ from airflow.providers.standard.operators.bash import BashOperator
 from pendulum import datetime
 
 """
-Exercise 3 solution: Templating with Jinja
+Exercise 8: Templating with Jinja
 
-`years_today()` returns a Jinja template string instead of a plain
-value, so it's evaluated at task-run time using `data_interval_end` (the
-DAG's logical run date) rather than at parse time. Because the schedule
-only ever fires on the birthday's month/day, a plain year subtraction
-gives the same answer as a full relativedelta -- no extra library
-needed.
+Extend your result from exercise 2 to also print your age.
+
+You'll practice: Jinja-templated fields, and using `data_interval_end`
+-- the DAG's logical run time, not wall-clock "now" -- inside a
+template. Exercise 5 showed what goes wrong when a task asks the
+clock instead; here you put the run's own date into a template.
 """
 
 
@@ -20,13 +20,11 @@ MY_BIRTHDAY = datetime(year=1961, month=8, day=4, tz="Pacific/Honolulu")
 
 def years_today():
     """Returns how old you are at this moment"""
-    # The DAG only ever runs on the birthday's month/day, so a plain
-    # year subtraction gives the same result as a full relativedelta.
-    return "{{ data_interval_end.year - dag.start_date.year }}"
+    return 0  # TODO: create a working implementation
 
 
 with DAG(
-    dag_id="solution_3_happy_birthday_v2",
+    dag_id="8_happy_birthday_v2",
     description="Wishes you a happy birthday",
     default_args={"owner": "Airflow"},
     schedule="0 0 4 8 *",

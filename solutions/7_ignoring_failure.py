@@ -42,7 +42,7 @@ with DAG(
     schedule="@daily",
     catchup=True,
     start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
-    end_date=pendulum.datetime(2026, 3, 1, tz="Europe/Brussels"),
+    end_date=pendulum.datetime(2026, 1, 7, tz="Europe/Brussels"),
     max_active_runs=3,
 ):
     dummies = [
