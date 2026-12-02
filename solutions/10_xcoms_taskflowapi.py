@@ -1,5 +1,4 @@
-import datetime as dt
-
+import pendulum
 from airflow.sdk import dag, task
 
 """
@@ -17,7 +16,7 @@ Key concepts demonstrated:
     dag_id="solution_10_taskflow_dynamic",
     description="TaskFlow API and Dynamic Task Mapping",
     schedule="@daily",
-    start_date=dt.datetime(2025, 1, 1),
+    start_date=pendulum.datetime(2025, 1, 1, tz="Europe/Brussels"),
     catchup=False,
     tags=["solution", "taskflow", "dynamic"],
 )
@@ -39,11 +38,11 @@ def sales_pipeline():
         name = region["name"]
         total = sum(region["sales"])
         avg = total / len(region["sales"])
-        
+
         print(f"Processing {name}: {len(region['sales'])} transactions")
         print(f"  Total: ${total:,}")
         print(f"  Average: ${avg:,.2f}")
-        
+
         return {
             "name": name,
             "total": total,
@@ -57,12 +56,12 @@ def sales_pipeline():
         print("\n" + "=" * 40)
         print("       REGIONAL SALES SUMMARY")
         print("=" * 40)
-        
+
         grand_total = 0
         for result in results:
             print(f"{result['name']:10} | ${result['total']:>8,} | {result['count']} sales")
             grand_total += result["total"]
-        
+
         print("-" * 40)
         print(f"{'TOTAL':10} | ${grand_total:>8,}")
         print("=" * 40)
@@ -71,7 +70,7 @@ def sales_pipeline():
     # 1. get_regions() returns a list
     # 2. .expand() creates one process_region task per list item
     # 3. generate_summary receives a list of all results (automatic aggregation)
-    
+
     regions = get_regions()
     processed = process_region.expand(region=regions)
     generate_summary(processed)

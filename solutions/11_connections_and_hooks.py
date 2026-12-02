@@ -20,26 +20,10 @@ To create the Connection, run once:
         --conn-login airflow \
         --conn-password airflow
 """
-import datetime as dt
-
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG, Param
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 from airflow.providers.standard.operators.python import PythonOperator
-from airflow.sdk import Param
-
-dag = DAG(
-    dag_id="solution_11_connections_and_hooks",
-    description="Reads and writes daily sales figures in Postgres",
-    default_args={"owner": "Airflow"},
-    schedule="@daily",
-    start_date=dt.datetime(2026, 1, 1),
-    catchup=False,
-    params={
-        "amount": Param(
-            4200, type="integer", description="Sales amount to record"
-        ),
-    },
-)
 
 
 def write_and_read_sales(params):
@@ -53,8 +37,20 @@ def write_and_read_sales(params):
     print(f"Total sales so far: {total}")
 
 
-write_sales = PythonOperator(
-    task_id="write_and_read_sales",
-    dag=dag,
-    python_callable=write_and_read_sales,
-)
+with DAG(
+    dag_id="solution_11_connections_and_hooks",
+    description="Reads and writes daily sales figures in Postgres",
+    default_args={"owner": "Airflow"},
+    schedule="@daily",
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    catchup=False,
+    params={
+        "amount": Param(
+            4200, type="integer", description="Sales amount to record"
+        ),
+    },
+):
+    write_sales = PythonOperator(
+        task_id="write_and_read_sales",
+        python_callable=write_and_read_sales,
+    )

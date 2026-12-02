@@ -1,3 +1,7 @@
+@import './styles/group-a.css';
+@import './styles/group-b.css';
+@import './styles/group-c.css';
+@import './styles/group-d.css';
 /* Slidev 0.50 parks the "go to slide" dialog off-screen (`-top-20`) when it is closed,
    but its autocomplete list keeps rendering and hangs down over the slide as a list of
    every slide title. Hide the list while the dialog is parked; pressing "g" still works. */
@@ -122,6 +126,19 @@
 .ex-item .exercise-path { align-self: flex-start; font-size: 14px; }
 .ex-grid--single .ex-item .exercise-path { align-self: center; }
 
+/* Lab blocks: up to four exercises on one slide, as a compact 2x2 grid. */
+.ex-grid--quad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+  max-width: 860px;
+  margin: 18px auto 0;
+}
+.ex-grid--quad .ex-item { max-width: none; padding: 12px 18px; }
+.ex-grid--quad .ex-name { font-size: 18px; margin-bottom: 4px; }
+.ex-grid--quad .ex-desc { font-size: 13px; line-height: 1.35; margin-bottom: 6px; }
+.ex-grid--quad .ex-item .exercise-path { font-size: 12px; }
+
 /* Reference tables: keep inline code from outgrowing the surrounding cell text. */
 .dm-table td code { font-size: 14px; }
 
@@ -134,3 +151,37 @@
 .dm-logo-item img { height: 64px; width: auto; max-width: 120px; object-fit: contain; }
 .dm-logo-item span { font-size: 14px; font-weight: 600; color: var(--dm-premium); }
 .dm-logo-item--wordmark img { height: 88px; }
+
+/* ---------- Modernised look (sample) ---------- */
+
+/* Code panels: brand navy, rounded, a little more breathing room. Colours come from the
+   github-dark Shiki theme set in setup/shiki.ts. */
+.slidev-layout pre.shiki,
+.slidev-layout .slidev-code {
+  background: var(--dm-premium) !important;
+  border-radius: 10px;
+}
+.slidev-layout pre.shiki { padding: 12px 16px !important; }
+
+/* Card grid: 4 columns of DmInfoCards, used for "the parts of a system" slides. */
+.dm-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+/* DmInfoCard styles are scoped to the component: !important makes these overrides deterministic */
+.dm-grid-4 .dm-info { padding: 10px 12px !important; gap: 4px !important; }
+.dm-grid-4 .dm-info-icon { width: 30px !important; height: 30px !important; border-radius: 7px !important; }
+.dm-grid-4 .dm-info-glyph { width: 18px !important; height: 18px !important; }
+.dm-grid-4 .dm-info-title { font-size: 14.5px !important; }
+.dm-grid-4 .dm-info-body { font-size: 12px !important; line-height: 1.35 !important; }
+
+/* 2x2 pattern cards: a line of code next to the small diagram it produces. */
+.dm-pattern-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; align-items: start; }
+.dm-pattern { background: var(--dm-surface); border-radius: 12px; padding: 8px 14px 4px; }
+.dm-pattern-title { font-weight: 700; font-size: 13.5px; color: var(--dm-premium); margin-bottom: 5px; }
+.dm-pattern pre.shiki { font-size: 12px !important; padding: 5px 12px !important; margin: 0 0 2px !important; }
+.dm-pattern .mermaid, .dm-pattern svg { margin: 0 auto; display: block; }
+
+/* Worker-slot meter: a row of squares, filled = a slot held by a waiting task. */
+.dm-slots { display: flex; gap: 6px; align-items: center; margin: 10px 0 4px; }
+.dm-slot { width: 22px; height: 22px; border-radius: 5px; border: 2px solid var(--dm-lilac); background: #fff; }
+.dm-slot--busy { background: var(--dm-coral); border-color: var(--dm-coral); }
+.dm-slot--free { background: var(--dm-green); border-color: var(--dm-green); }
+.dm-slots-label { font-size: 13px; margin-left: 8px; color: var(--dm-premium); }

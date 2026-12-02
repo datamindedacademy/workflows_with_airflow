@@ -1,29 +1,24 @@
-import datetime as dt
-
 import pandas as pd
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG
 
 """
 Exercise 1: Top-level code cost
 
-This DAG seems to take a long time to load. (Have a look at the
-scheduler logs if you're unsure about this: run `docker compose logs -f
-airflow-scheduler`)
+This DAG seems to take a long time to load. (Have a look at the DAG
+processor logs if you're unsure about this: run `docker compose logs -f
+airflow-dag-processor`. In Airflow 3 the DAG processor, not the
+scheduler, is the component that parses your DAG files.)
 
 You'll practice: understanding DAG-file parsing cost, and why heavy work
-at import time slows down the scheduler.
+at import time slows down the DAG processor.
+
+When the pipeline does run, it writes its result to
+/opt/airflow/data/investment.csv, which shows up in VS Code as
+workspace/mount/data/investment.csv.
 
 Can you figure out why, and how to fix it?
 """
-
-dag = DAG(
-    dag_id="1_investment_analysis",
-    description="Analyze investment data",
-    default_args={"owner": "Airflow"},
-    schedule="@once",
-    start_date=dt.datetime(2026, 1, 1),
-    catchup=False,
-)
 
 
 def load_data():
@@ -55,10 +50,18 @@ def run_analysis(df):
 
 
 def store_results(df):
-    df.to_csv("/opt/airflow/dags/investment.csv")
+    # /opt/airflow/data is mounted from workspace/mount/data
+    df.to_csv("/opt/airflow/data/investment.csv")
 
 
-with dag:
+with DAG(
+    dag_id="1_investment_analysis",
+    description="Analyze investment data",
+    default_args={"owner": "Airflow"},
+    schedule="@once",
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    catchup=False,
+):
     df_investment = load_data()
     results = run_analysis(df_investment)
     store_results(results)

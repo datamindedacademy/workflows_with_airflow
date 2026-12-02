@@ -1,26 +1,23 @@
-import datetime as dt
-
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.python import PythonOperator
 
 """
 Exercise 1 solution: Top-level code cost
 
 The DAG called load_data()/run_analysis()/store_results() directly
-inside the `with dag:` block, so the scheduler re-ran the full download,
-sleep, and pandas import every time it parsed the file. Wrapping the
-pipeline in a single PythonOperator moves that work into task execution,
-where it belongs.
-"""
+inside the `with dag:` block, so the DAG processor re-ran the full
+download, sleep, and pandas import every time it parsed the file.
+Wrapping the pipeline in a single PythonOperator moves that work into
+task execution, where it belongs. The pandas import moved into
+load_data() for the same reason: a top-level import is paid on every
+parse.
 
-dag = DAG(
-    dag_id="solution_1_investment_analysis",
-    description="Analyze investment data",
-    default_args={"owner": "Airflow"},
-    schedule="@once",
-    start_date=dt.datetime(2026, 1, 1),
-    catchup=False,
-)
+The CSV lands in /opt/airflow/data, which is mounted from
+workspace/mount/data, so you see investment.csv appear in VS Code after
+the run. Never write task output into the DAGs folder: that folder is
+the DAG bundle Airflow parses and versions, not a place for data.
+"""
 
 
 def load_data():
@@ -53,7 +50,8 @@ def run_analysis(df):
 
 
 def store_results(df):
-    output_path = "/opt/airflow/dags/investment.csv"
+    # /opt/airflow/data is mounted from workspace/mount/data
+    output_path = "/opt/airflow/data/investment.csv"
     df.to_csv(output_path)
     print(f"CSV file written to: {output_path}")
 
@@ -64,6 +62,13 @@ def pipeline():
     store_results(results)
 
 
-with dag:
+with DAG(
+    dag_id="solution_1_investment_analysis",
+    description="Analyze investment data",
+    default_args={"owner": "Airflow"},
+    schedule="@once",
+    start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
+    catchup=False,
+):
     # No pipeline code is executed during DAG parsing
     PythonOperator(task_id="analyze_investment_data", python_callable=pipeline)

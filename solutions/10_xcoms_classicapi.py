@@ -1,6 +1,5 @@
-import datetime as dt
-
-from airflow import DAG
+import pendulum
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.python import PythonOperator
 
 """
@@ -12,7 +11,8 @@ mapping. The number of regions is determined at runtime, not hardcoded!
 Key concepts:
 1. DAG() context manager instead of @dag decorator
 2. PythonOperator with .expand() for dynamic mapping
-3. Explicit xcom_push() and xcom_pull() for data passing
+3. Return values are pushed to XCom automatically and pulled via
+   `.output` (the same mechanism as ti.xcom_push()/ti.xcom_pull())
 4. op_args/op_kwargs expansion for dynamic inputs
 """
 
@@ -67,7 +67,7 @@ with DAG(
     dag_id="solution_10_classical_api",
     description="Classical API with dynamic task mapping",
     schedule="@daily",
-    start_date=dt.datetime(2025, 1, 1),
+    start_date=pendulum.datetime(2025, 1, 1, tz="Europe/Brussels"),
     catchup=False,
     tags=["solution", "classical", "xcom", "dynamic"],
 ) as dag:
