@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import pendulum
-from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
+from airflow.sdk import DAG
 
 """
 Exercise 6: Trigger rules
@@ -17,8 +19,13 @@ least one upstream task has succeeded, but not if all upstream tasks
 failed?
 """
 
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
+
 with DAG(
-    dag_id="6_failing_tasks",
+    dag_id=f"{PROJECT}_6_failing_tasks",
     description="failing tasks",
     default_args={"owner": "Airflow"},
     schedule="@daily",

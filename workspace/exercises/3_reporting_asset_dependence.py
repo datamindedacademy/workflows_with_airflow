@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import pendulum
-from airflow.sdk import Asset, DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
+from airflow.sdk import DAG, Asset
 
 """
 Exercise 3: Event-driven scheduling with assets
@@ -21,19 +23,23 @@ unpaused and scheduled on that asset, so trigger the processing DAG by
 hand to see the report follow.
 
 BONUS: once it works, trigger the processing DAG three times in quick
-succession. How many reporting runs do you get? (Since Airflow 3.4 a
-DAG scheduled on a single asset gets one run per asset update; before,
-updates that arrived close together were folded into a single run.)
+succession. How many reporting runs do you get, and why? (Look at the
+triggering asset events of a reporting run.)
 
 STRETCH: done early? Rebuild this pipeline with the @asset decorator in
 3b_reporting_asset_decorator.py.
 """
 
-data_ready = Asset("s3://bucket_name/ingress/processed.csv")
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
+
+data_ready = Asset(f"s3://bucket_name/{PROJECT}/ingress/processed.csv")
 
 # Processing DAG - produces the asset
 processing_dag = DAG(
-    dag_id="3_processing_pipeline",
+    dag_id=f"{PROJECT}_3_processing_pipeline",
     description="Processes and stores data",
     default_args={"owner": "Processing Team"},
     schedule="@daily",
@@ -49,7 +55,7 @@ with processing_dag:
 
 # Reporting DAG - scheduled to run when the asset is updated
 reporting_dag = DAG(
-    dag_id="3_reporting_pipeline",
+    dag_id=f"{PROJECT}_3_reporting_pipeline",
     description="Generates and sends reports",
     default_args={"owner": "Reporting Team"},
     start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),

@@ -16,32 +16,48 @@ You'll practice: the `@asset` decorator, asset-to-asset scheduling, and
 comparing asset-first with task-first pipelines.
 
 Concepts you'll need:
-1. @asset(uri=..., schedule=...) on a function. The function name becomes
-   the asset name and the DAG id. `self` inside it is the asset itself.
+1. @asset(name=..., uri=..., schedule=...) on a function. The name
+   becomes the asset name and the DAG id; it defaults to the function
+   name. Everyone shares one Airflow, and asset names must be unique, so
+   use name=f"{PROJECT}_processed_data". `self` inside it is the asset
+   itself.
 2. schedule="@daily" for the producer; schedule=<the other asset> for the
    consumer, which then runs every time the producer succeeds.
-3. A parameter named after another asset receives that asset (an inlet),
-   so the consumer can read e.g. processed_data.uri.
+3. The consumer can read the producer's URI through the decorated object
+   itself: processed_data.uri. (Airflow can also pass an upstream asset in
+   as a parameter, but it matches parameters to asset names, and your
+   prefixed name is not a valid Python parameter name.)
 
-Deploy the file, unpause both DAGs, trigger `processed_data` by hand and
-watch `daily_report` start by itself. Then open the Assets view.
+Deploy, unpause both DAGs, trigger `<project>_processed_data` by hand
+and watch `<project>_daily_report` start by itself. Then open the Assets
+view.
 
 Questions to answer for yourself:
 - Exercise 3 had two tasks per DAG (process_data >> done, and
   generate_report >> send_report). Where did they go?
 - When would you keep the classic DAG with `outlets=` instead?
 """
+
+from pathlib import Path
+
 from airflow.sdk import asset
 
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
 
-# TODO: make this an @asset with uri="s3://bucket_name/ingress/processed.csv"
+
+# TODO: make this an @asset with name=f"{PROJECT}_processed_data",
+# uri=f"s3://bucket_name/{PROJECT}/ingress/processed.csv"
 # that is rebuilt daily. Print where the data is written (self.uri).
 def processed_data(self):
     raise NotImplementedError("TODO: process and store the data")
 
 
-# TODO: make this an @asset with uri="s3://bucket_name/reports/daily_report.pdf"
-# that is rebuilt whenever processed_data is updated. Add a parameter that
-# receives processed_data, and print which file the report is based on.
+# TODO: make this an @asset with name=f"{PROJECT}_daily_report",
+# uri=f"s3://bucket_name/{PROJECT}/reports/daily_report.pdf"
+# that is rebuilt whenever processed_data is updated. Print which file the
+# report is based on (processed_data.uri).
 def daily_report(self):
     raise NotImplementedError("TODO: generate and send the report")

@@ -1,69 +1,38 @@
+from pathlib import Path
+
 import pendulum
 from airflow.sdk import DAG
-from airflow.providers.standard.operators.python import PythonOperator
+from conveyor.operators import ConveyorContainerOperatorV2
 
 """
 Exercise 1 solution: Top-level code cost
 
-The DAG called load_data()/run_analysis()/store_results() directly
-inside the `with dag:` block, so the DAG processor re-ran the full
-download, sleep, and pandas import every time it parsed the file.
-Wrapping the pipeline in a single PythonOperator moves that work into
-task execution, where it belongs. The pandas import moved into
-load_data() for the same reason: a top-level import is paid on every
-parse.
+The DAG called load_data()/run_analysis()/store_results() directly at
+the top level, so every parse -- by the DAG processor, and by Conveyor's
+DAG validation during `conveyor build` -- re-ran the full download, the
+sleep and the analysis. On Conveyor it fails even earlier: the
+top-level `import pandas` breaks, because Airflow's image does not ship
+your libraries.
 
-The CSV lands in /opt/airflow/data, which is mounted from
-workspace/mount/data, so you see investment.csv appear in VS Code after
-the run. Never write task output into the DAGs folder: that folder is
-the DAG bundle Airflow parses and versions, not a place for data.
+The fix moves the work out of the DAG file into src/investing.py. The
+project's Dockerfile packages it with pandas and requests, and
+ConveyorContainerOperatorV2 runs it as a container when the task runs.
+The DAG file is left with what it should contain: the *description* of
+the work. It parses in milliseconds.
+
+`image` is not set, so the operator uses the image `conveyor build`
+built for this project. The results are printed to the container log:
+in the Conveyor UI, open the task execution of your run. (Tasks do not
+share a disk on Conveyor; a real job would write to object storage.)
 """
 
-
-def load_data():
-    from io import BytesIO
-    from zipfile import ZipFile
-
-    import pandas as pd
-    import requests
-
-    investment_link = "https://eforexcel.com/wp/wp-content/uploads/2021/09/2000000-HRA-Records.zip"
-
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.14; rv:66.0) Gecko/20100101 Firefox/66.0"
-    }
-    response = requests.get(
-        investment_link, stream=True, verify=False, headers=headers
-    )
-    with ZipFile(BytesIO(response.content)) as myzip:
-        with myzip.open(myzip.namelist()[0]) as myfile:
-            df = pd.read_csv(myfile)
-    return df
-
-
-def run_analysis(df):
-    # < Insert hard data science problem here >
-    import time
-
-    time.sleep(10)
-    return df.count()
-
-
-def store_results(df):
-    # /opt/airflow/data is mounted from workspace/mount/data
-    output_path = "/opt/airflow/data/investment.csv"
-    df.to_csv(output_path)
-    print(f"CSV file written to: {output_path}")
-
-
-def pipeline():
-    df_investment = load_data()
-    results = run_analysis(df_investment)
-    store_results(results)
-
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
 
 with DAG(
-    dag_id="solution_1_investment_analysis",
+    dag_id=f"{PROJECT}_solution_1_investment_analysis",
     description="Analyze investment data",
     default_args={"owner": "Airflow"},
     schedule="@once",
@@ -71,4 +40,8 @@ with DAG(
     catchup=False,
 ):
     # No pipeline code is executed during DAG parsing
-    PythonOperator(task_id="analyze_investment_data", python_callable=pipeline)
+    ConveyorContainerOperatorV2(
+        task_id="analyze_investment_data",
+        arguments=["investing.py", "--run-date", "{{ ds }}"],
+        instance_type="mx.medium",  # pandas on 2M rows needs a few GB of memory
+    )

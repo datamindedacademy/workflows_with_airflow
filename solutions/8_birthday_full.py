@@ -1,5 +1,7 @@
-from airflow.sdk import DAG
+from pathlib import Path
+
 from airflow.providers.standard.operators.bash import BashOperator
+from airflow.sdk import DAG
 from pendulum import datetime
 
 """
@@ -12,6 +14,11 @@ only ever fires on the birthday's month/day, a plain year subtraction
 gives the same answer as a full relativedelta -- no extra library
 needed.
 """
+
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
 
 
 MY_NAME = "Barack Obama"
@@ -26,7 +33,7 @@ def years_today():
 
 
 with DAG(
-    dag_id="solution_8_happy_birthday_v2",
+    dag_id=f"{PROJECT}_solution_8_happy_birthday_v2",
     description="Wishes you a happy birthday",
     default_args={"owner": "Airflow"},
     schedule="0 0 4 8 *",

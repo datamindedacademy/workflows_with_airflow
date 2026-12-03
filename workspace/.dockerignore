@@ -1,0 +1,5 @@
+mount/
+exercises/
+dags/
+.conveyor/
+**/__pycache__

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pendulum
 from airflow.sdk import dag, task
 
@@ -27,9 +29,14 @@ Fill in the TODOs below. When you're done, the DAG should behave exactly
 like `10_xcoms_classicapi.py`.
 """
 
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
+
 
 @dag(
-    dag_id="10_taskflow_dynamic",
+    dag_id=f"{PROJECT}_10_taskflow_dynamic",
     description="TaskFlow API and Dynamic Task Mapping",
     schedule="@daily",
     start_date=pendulum.datetime(2025, 1, 1, tz="Europe/Brussels"),

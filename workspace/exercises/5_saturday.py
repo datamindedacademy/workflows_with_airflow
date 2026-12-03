@@ -1,10 +1,11 @@
 import datetime as dt
+from pathlib import Path
 
 import pendulum
-from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.operators.python import BranchPythonOperator
+from airflow.sdk import DAG
 
 """
 Exercise 5: Catchup & backfills
@@ -36,6 +37,11 @@ BONUS: which of the three problems would you never have noticed if you
 had only ever triggered this DAG manually?
 """
 
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
+
 
 def create_task(name):
     return BashOperator(
@@ -52,7 +58,7 @@ def pick_branch():
 
 
 with DAG(
-    dag_id="5_aggregate_on_saturday",
+    dag_id=f"{PROJECT}_5_aggregate_on_saturday",
     description="On saturdays we run aggregations",
     default_args={"owner": "Airflow"},
     schedule="@daily",

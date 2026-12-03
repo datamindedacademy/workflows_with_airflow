@@ -4,8 +4,8 @@ Exercise 12 solution: How Airflow remembers
 Part A -- task_state_store
     The task stores the job id right after submitting. A retry is the same
     task instance in the same run, so it sees that id and reattaches
-    instead of submitting a second job: one line per run in
-    12_jobs_submitted.log, however often the task is retried.
+    instead of submitting a second job: one SUBMITTED line per run in
+    the task logs, however often the task is retried.
 
 Part B -- asset_state_store
     The task keeps a watermark (the time of the newest order it loaded) on
@@ -34,30 +34,36 @@ The questions
     the asset and shows up next to it.
 
 Two more things worth knowing:
-    * Clearing a task in the UI wipes its task_state_store by default
-      (since 3.4), so a cleared task submits a fresh job. That is usually
-      what you want after fixing a bug.
+    * Since Airflow 3.4, clearing a task in the UI wipes its
+      task_state_store by default, so a cleared task submits a fresh job.
+      Conveyor runs 3.3: clear the task and check in the log whether it
+      reattaches to the old job or submits a new one.
     * State values must be JSON-serializable and small (64 KB by default):
       store a job id or a timestamp, not the data itself.
 """
+
 import uuid
 from datetime import timedelta
+from pathlib import Path
 
 import pendulum
-from airflow.sdk import DAG, Asset
 from airflow.providers.standard.operators.python import PythonOperator
+from airflow.sdk import DAG, Asset
 
-DATA = "/opt/airflow/data"  # mounted from workspace/mount/data
-ORDERS = Asset(name="orders", uri="file:///opt/airflow/data/12_orders_loaded.csv")
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
+
+# Asset names must be unique in the shared Airflow, hence the prefix.
+ORDERS = Asset(name=f"{PROJECT}_orders", uri=f"s3://bucket_name/{PROJECT}/orders/")
 
 
 # --- A pretend external job system -----------------------------------------
 def submit_job(run_id):
-    """Start an expensive job. Every call costs money: check the log."""
+    """Start an expensive job. Every call costs money: check the task logs."""
     job_id = f"job-{uuid.uuid4().hex[:8]}"
-    with open(f"{DATA}/12_jobs_submitted.log", "a") as log:
-        log.write(f"{pendulum.now('UTC').to_iso8601_string()} {run_id} {job_id}\n")
-    print(f"Submitted {job_id}")
+    print(f"SUBMITTED {job_id} for {run_id} (this costs money!)")
     return job_id
 
 
@@ -74,6 +80,14 @@ def fetch_orders(since, until):
         {"order_id": n, "placed_at": pendulum.from_timestamp(n * 60), "amount": n * 37 % 100 + 1}
         for n in range(first, last + 1)
     ]
+
+
+def write_to_warehouse(orders):
+    """Pretend to append the orders to a warehouse table."""
+    if orders:
+        print(f"WROTE order ids {orders[0]['order_id']}..{orders[-1]['order_id']} ({len(orders)} rows)")
+    else:
+        print("WROTE nothing: no new orders")
 
 
 # --- Part A ---------------------------------------------------------------
@@ -97,9 +111,7 @@ def load_orders(asset_state_store):
     since = pendulum.parse(watermark) if watermark else until.start_of("day")
 
     orders = fetch_orders(since=since, until=until)
-    with open(f"{DATA}/12_orders_loaded.csv", "a") as out:
-        for o in orders:
-            out.write(f"{o['order_id']},{o['placed_at'].to_iso8601_string()},{o['amount']}\n")
+    write_to_warehouse(orders)
 
     if orders:
         state.set("watermark", orders[-1]["placed_at"].to_iso8601_string())
@@ -107,7 +119,7 @@ def load_orders(asset_state_store):
 
 
 with DAG(
-    dag_id="solution_12_report_job",
+    dag_id=f"{PROJECT}_solution_12_report_job",
     description="Submits an expensive report job",
     schedule=None,
     start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
@@ -121,7 +133,7 @@ with DAG(
     )
 
 with DAG(
-    dag_id="solution_12_incremental_orders",
+    dag_id=f"{PROJECT}_solution_12_incremental_orders",
     description="Loads new orders from the shop",
     schedule=None,
     start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),

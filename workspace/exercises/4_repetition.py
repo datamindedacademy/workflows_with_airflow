@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import pendulum
-from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
+from airflow.sdk import DAG
 
 """
 Exercise 4: DRY DAGs
@@ -12,8 +14,13 @@ You'll practice: generating tasks and their dependencies
 programmatically instead of copy-pasting each one.
 """
 
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
+
 with DAG(
-    dag_id="4_repetitive_tasks",
+    dag_id=f"{PROJECT}_4_repetitive_tasks",
     description="Many tasks in parallel",
     default_args={"owner": "Airflow"},
     schedule="@daily",

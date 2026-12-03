@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import pendulum
-from airflow.sdk import DAG, cross_downstream
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.empty import EmptyOperator
+from airflow.sdk import DAG, cross_downstream
 
 """
 Exercise 4 solution: DRY DAGs
@@ -12,6 +14,11 @@ with a `create_task()` helper plus either an EmptyOperator join or
 editing every downstream/upstream pair by hand.
 """
 
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
+
 
 def create_task(idx):
     return BashOperator(
@@ -20,7 +27,7 @@ def create_task(idx):
 
 
 with DAG(
-    dag_id="solution_4_parallel_tasks",
+    dag_id=f"{PROJECT}_solution_4_parallel_tasks",
     description="Many tasks in parallel",
     default_args={"owner": "Airflow"},
     schedule="@daily",

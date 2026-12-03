@@ -17,13 +17,23 @@ failed attempt and its log are under the previous try. Inside the task
 nothing changes: `ti.try_number` is 1 on the first attempt, 2 on the
 second.
 """
+
 import datetime as dt
 import random
+from pathlib import Path
 
 import pendulum
-from airflow.sdk import DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
-from airflow.providers.standard.operators.python import BranchPythonOperator, PythonOperator
+from airflow.providers.standard.operators.python import (
+    BranchPythonOperator,
+    PythonOperator,
+)
+from airflow.sdk import DAG
+
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
 
 default_args = {
     "owner": "Airflow",
@@ -45,7 +55,7 @@ def split():
 
 
 with DAG(
-    dag_id="7_ignoring_failure",
+    dag_id=f"{PROJECT}_7_ignoring_failure",
     description="Many tasks in parallel",
     default_args=default_args,
     schedule="@daily",

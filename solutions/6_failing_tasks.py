@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import pendulum
-from airflow.sdk import DAG, TriggerRule, cross_downstream
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.empty import EmptyOperator
+from airflow.sdk import DAG, TriggerRule, cross_downstream
 
 """
 Exercise 6 solution: Trigger rules
@@ -11,6 +13,11 @@ sits between the upstream tasks and e-h, so a failure in `task_d` no
 longer blocks the whole right-hand side -- `ALL_DONE` fires regardless
 of whether upstream tasks succeeded or failed.
 """
+
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
 
 
 def create_task(idx, trigger_rule=TriggerRule.ALL_SUCCESS):
@@ -29,7 +36,7 @@ def failing_task(idx):
 
 
 with DAG(
-    dag_id="solution_6_failing_tasks",
+    dag_id=f"{PROJECT}_solution_6_failing_tasks",
     description="failing tasks",
     default_args={"owner": "Airflow"},
     schedule="@daily",

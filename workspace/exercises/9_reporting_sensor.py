@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import pendulum
-from airflow.sdk import DAG
 from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.providers.standard.sensors.external_task import ExternalTaskSensor
+from airflow.sdk import DAG
 
 """
 Exercise 9: Cross-DAG dependencies: sensors
@@ -18,8 +20,13 @@ applied across two DAGs instead of one.
 However, the sensor is not working correctly. Do you see what's wrong?
 """
 
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
+
 processing_dag = DAG(
-    dag_id="9_processing_pipeline",
+    dag_id=f"{PROJECT}_9_processing_pipeline",
     description="Processes and stores data",
     default_args={"owner": "Processing Team"},
     schedule="@daily",
@@ -29,7 +36,7 @@ processing_dag = DAG(
 )
 
 reporting_dag = DAG(
-    dag_id="9_reporting_pipeline",
+    dag_id=f"{PROJECT}_9_reporting_pipeline",
     description="Generates and sends reports",
     default_args={"owner": "Reporting Team"},
     schedule="0 6 * * *",
@@ -46,7 +53,7 @@ with processing_dag:
 with reporting_dag:
     sensor = ExternalTaskSensor(
         task_id="processing_done",
-        external_dag_id="9_processing_pipeline",
+        external_dag_id=f"{PROJECT}_9_processing_pipeline",
         external_task_id="done",
         timeout=300,  # give up after 5 minutes instead of poking for 7 days
     )

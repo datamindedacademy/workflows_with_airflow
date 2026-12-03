@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 import pendulum
 from airflow.sdk import DAG
@@ -5,20 +7,33 @@ from airflow.sdk import DAG
 """
 Exercise 1: Top-level code cost
 
-This DAG seems to take a long time to load. (Have a look at the DAG
-processor logs if you're unsure about this: run `docker compose logs -f
-airflow-dag-processor`. In Airflow 3 the DAG processor, not the
-scheduler, is the component that parses your DAG files.)
+Deploy this DAG and watch what happens: how long does the deploy take,
+and what does the DAG list in the Airflow UI show? (Import errors are
+listed at the top of the DAGs view.)
 
-You'll practice: understanding DAG-file parsing cost, and why heavy work
-at import time slows down the DAG processor.
+Airflow does not run a DAG file once: the DAG processor re-imports it
+every time it parses the folder, and Conveyor imports it once more to
+validate your DAGs during `conveyor build`. Everything at the top level
+of the file runs on every parse, on the Airflow side of the platform.
 
-When the pipeline does run, it writes its result to
-/opt/airflow/data/investment.csv, which shows up in VS Code as
-workspace/mount/data/investment.csv.
+You'll practice: understanding DAG-file parsing cost, why heavy work at
+import time hurts, and where task code should run on Conveyor.
 
-Can you figure out why, and how to fix it?
+Can you figure out what goes wrong, and how to fix it?
+
+Hint: on Conveyor, Airflow only orchestrates. Its image ships Airflow
+and a fixed set of providers, not your libraries (pandas, ...). Code
+with its own dependencies goes in a container image built from your
+project's Dockerfile (see workspace/Dockerfile and workspace/src/), and
+runs as a task with ConveyorContainerOperatorV2:
+
+    from conveyor.operators import ConveyorContainerOperatorV2
 """
+
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
 
 
 def load_data():
@@ -50,12 +65,11 @@ def run_analysis(df):
 
 
 def store_results(df):
-    # /opt/airflow/data is mounted from workspace/mount/data
-    df.to_csv("/opt/airflow/data/investment.csv")
+    print(df.to_string())
 
 
 with DAG(
-    dag_id="1_investment_analysis",
+    dag_id=f"{PROJECT}_1_investment_analysis",
     description="Analyze investment data",
     default_args={"owner": "Airflow"},
     schedule="@once",

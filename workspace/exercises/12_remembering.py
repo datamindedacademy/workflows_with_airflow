@@ -2,7 +2,7 @@
 Exercise 12 (extra): How Airflow remembers
 
 This exercise goes beyond the slides. It uses two features that are new
-in Airflow 3.3: the task state store and the asset state store. Together
+in Airflow 3.3 (the version Conveyor runs): the task state store and the asset state store. Together
 with XCom, they give you three kinds of memory:
 
     XCom                between tasks, within one DAG run
@@ -10,23 +10,25 @@ with XCom, they give you three kinds of memory:
     asset_state_store   on an asset, across all runs of every DAG using it
 
 Both DAGs below forget something they should remember. Trigger each one
-by hand (they have no schedule) and look at the files they write in
-workspace/mount/data in VS Code.
+by hand (they have no schedule) and read their task logs in the Airflow
+UI: every try of a task has its own log.
 
-Part A: 12_report_job
+Part A: <project>_12_report_job
     The task submits an expensive job to an external system, then loses
     its connection on the first try. The retry submits the job *again*.
-    Trigger the DAG, wait for the retry, and open
-    workspace/mount/data/12_jobs_submitted.log: two jobs for one run.
+    Trigger the DAG, wait for the retry, and compare the logs of try 1
+    and try 2: each says SUBMITTED, with a different job id. Two paid
+    jobs for one run.
     Fix it so a retry reattaches to the job it already submitted.
     Hint: a PythonOperator callable receives the store when it has a
     parameter named `task_state_store`. It has .get(key, default) and
     .set(key, value).
 
-Part B: 12_incremental_orders
-    Every run loads all of today's orders again, so
-    workspace/mount/data/12_orders_loaded.csv fills up with duplicates.
-    Trigger the DAG a few times, a minute apart, and watch it grow.
+Part B: <project>_12_incremental_orders
+    Every run loads all of today's orders again: the WROTE line in the
+    log of each run starts at the same order id, so the warehouse fills
+    up with duplicates. Trigger the DAG a few times, a minute apart, and
+    compare the logs.
     Fix it so each run only loads orders it has not loaded before.
     Hint: remember a watermark (the newest order time you loaded) with
     the asset state store. A task can only use an asset's state store
@@ -38,24 +40,29 @@ Before you open the solution, answer for yourself:
     1. Why can't XCom solve part A or part B?
     2. Why is task_state_store the wrong tool for part B?
 """
+
 import uuid
 from datetime import timedelta
+from pathlib import Path
 
 import pendulum
-from airflow.sdk import DAG, Asset
 from airflow.providers.standard.operators.python import PythonOperator
+from airflow.sdk import DAG, Asset
 
-DATA = "/opt/airflow/data"  # mounted from workspace/mount/data
-ORDERS = Asset(name="orders", uri="file:///opt/airflow/data/12_orders_loaded.csv")
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
+
+# Asset names must be unique in the shared Airflow, hence the prefix.
+ORDERS = Asset(name=f"{PROJECT}_orders", uri=f"s3://bucket_name/{PROJECT}/orders/")
 
 
 # --- A pretend external job system -----------------------------------------
 def submit_job(run_id):
-    """Start an expensive job. Every call costs money: check the log."""
+    """Start an expensive job. Every call costs money: check the task logs."""
     job_id = f"job-{uuid.uuid4().hex[:8]}"
-    with open(f"{DATA}/12_jobs_submitted.log", "a") as log:
-        log.write(f"{pendulum.now('UTC').to_iso8601_string()} {run_id} {job_id}\n")
-    print(f"Submitted {job_id}")
+    print(f"SUBMITTED {job_id} for {run_id} (this costs money!)")
     return job_id
 
 
@@ -74,6 +81,14 @@ def fetch_orders(since, until):
     ]
 
 
+def write_to_warehouse(orders):
+    """Pretend to append the orders to a warehouse table."""
+    if orders:
+        print(f"WROTE order ids {orders[0]['order_id']}..{orders[-1]['order_id']} ({len(orders)} rows)")
+    else:
+        print("WROTE nothing: no new orders")
+
+
 # --- Part A ---------------------------------------------------------------
 def run_report_job(ti, run_id):
     job_id = submit_job(run_id)
@@ -86,14 +101,12 @@ def run_report_job(ti, run_id):
 def load_orders():
     now = pendulum.now("UTC")
     orders = fetch_orders(since=now.start_of("day"), until=now)  # everything since midnight
-    with open(f"{DATA}/12_orders_loaded.csv", "a") as out:
-        for o in orders:
-            out.write(f"{o['order_id']},{o['placed_at'].to_iso8601_string()},{o['amount']}\n")
+    write_to_warehouse(orders)
     print(f"Loaded {len(orders)} orders")
 
 
 with DAG(
-    dag_id="12_report_job",
+    dag_id=f"{PROJECT}_12_report_job",
     description="Submits an expensive report job",
     schedule=None,
     start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),
@@ -107,7 +120,7 @@ with DAG(
     )
 
 with DAG(
-    dag_id="12_incremental_orders",
+    dag_id=f"{PROJECT}_12_incremental_orders",
     description="Loads new orders from the shop",
     schedule=None,
     start_date=pendulum.datetime(2026, 1, 1, tz="Europe/Brussels"),

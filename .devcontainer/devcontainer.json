@@ -4,18 +4,13 @@
 // See https://aka.ms/devcontainer.json for more information.
 {
   "name": "Workspace",
-  // Use "image": "mcr.microsoft.com/vscode/devcontainers/base:ubuntu",
-  // instead of the build to use a pre-built image.
   "build": {
     "context": "..",
     "dockerfile": "Dockerfile"
   },
-  "postCreateCommand": "bash -c 'mkdir -p /workflows-with-airflow/workspace/mount/{logs,dags,plugins,data} && chmod -R 777 /workflows-with-airflow/workspace/mount'",
-  "postStartCommand": "cd /workflows-with-airflow && AIRFLOW_UID=50000 docker compose up -d",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workflows-with-airflow,type=bind,consistency=cached",
   "workspaceFolder": "/workflows-with-airflow/workspace",
-  // Features add additional features to your environment. See https://containers.dev/features
-  // Beware: features are not supported on all platforms and may have unintended side-effects.
+  // Docker is needed because `conveyor deploy` builds your project's image locally.
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
@@ -27,10 +22,9 @@
       }
     }
   },
-  "forwardPorts": [8080],
   "hostRequirements": {
-    "cpus": 4,
-    "memory": "16gb",
+    "cpus": 2,
+    "memory": "8gb",
     "storage": "32gb"
   }
 }

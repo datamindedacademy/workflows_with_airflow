@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import pendulum
-from airflow.sdk import DAG
 from airflow.providers.standard.operators.python import PythonOperator
+from airflow.sdk import DAG
 
 """
 Exercise 10: XComs and Dynamic Task Mapping
@@ -22,6 +24,11 @@ Your task: open `10_xcoms_taskflowapi.py` and rewrite this same pipeline
 using the TaskFlow API (@dag / @task decorators) instead. This file is
 your reference for what the pipeline should do.
 """
+
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
 
 
 def get_regions():
@@ -71,7 +78,7 @@ def generate_summary(results):
 
 
 with DAG(
-    dag_id="10_classical_api",
+    dag_id=f"{PROJECT}_10_classical_api",
     description="Classical API with dynamic task mapping",
     schedule="@daily",
     start_date=pendulum.datetime(2025, 1, 1, tz="Europe/Brussels"),

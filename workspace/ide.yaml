@@ -1,0 +1,18 @@
+# Conveyor IDE configuration (https://docs.conveyordata.com/technical-reference/ide/).
+# Used by `conveyor ide create`; extensions come from Open VSX.
+vscode:
+  extensions:
+    - ms-python.python
+    - charliermarsh.ruff
+buildSteps:
+  - name: tools for the exercises (jq, conveyor CLI)
+    cmd: |
+      sudo apt-get update
+      sudo apt-get install -y jq python3 python3-venv
+      if ! command -v conveyor >/dev/null 2>&1; then
+        arch="$(dpkg --print-architecture)"
+        curl -fsSL "https://app.conveyordata.com/api/info/cli/location/linux/${arch}" -o /tmp/conveyor.tar.gz
+        tar -xzf /tmp/conveyor.tar.gz -C /tmp
+        sudo install -m 755 "/tmp/bin/linux/${arch}/conveyor" /usr/local/bin/conveyor
+        rm -rf /tmp/conveyor.tar.gz /tmp/bin
+      fi

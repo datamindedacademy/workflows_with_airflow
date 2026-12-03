@@ -8,13 +8,23 @@ doesn't inherit from was skipped -- retries on `task2` don't change
 this, since a trigger rule only cares about the final state of each
 upstream task.
 """
+
 import datetime as dt
 import random
+from pathlib import Path
 
 import pendulum
-from airflow.sdk import DAG, TriggerRule
 from airflow.providers.standard.operators.empty import EmptyOperator
-from airflow.providers.standard.operators.python import BranchPythonOperator, PythonOperator
+from airflow.providers.standard.operators.python import (
+    BranchPythonOperator,
+    PythonOperator,
+)
+from airflow.sdk import DAG, TriggerRule
+
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
 
 default_args = {
     "owner": "Airflow",
@@ -36,7 +46,7 @@ def split():
 
 
 with DAG(
-    dag_id="solution_7_ignoring_failure",
+    dag_id=f"{PROJECT}_solution_7_ignoring_failure",
     description="Many tasks in parallel",
     default_args=default_args,
     schedule="@daily",

@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import pendulum
-from airflow.sdk import DAG, TaskGroup, TriggerRule
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.empty import EmptyOperator
+from airflow.sdk import DAG, TaskGroup, TriggerRule
 
 """
 Exercise 6 solution (bonus): Trigger rules
@@ -17,6 +19,11 @@ trigger rules (an ALL_DONE gate and a ONE_SUCCESS gate feeding into an
 ALL_SUCCESS task). Use this pattern when no built-in rule matches the
 condition you need.
 """
+
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
 
 
 def create_task(idx, trigger_rule=TriggerRule.ALL_SUCCESS):
@@ -57,7 +64,7 @@ def at_least_one_success(group_id):
 
 
 with DAG(
-    dag_id="solution_6_failing_tasks_bonus",
+    dag_id=f"{PROJECT}_solution_6_failing_tasks_bonus",
     description="failing tasks",
     default_args={"owner": "Airflow"},
     schedule="@daily",

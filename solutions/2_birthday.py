@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import pendulum
-from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
+from airflow.sdk import DAG
 
 """
 Exercise 2 solution: Scheduling basics
@@ -11,11 +13,16 @@ regardless of `start_date` -- it does not run on the anniversary of
 `start_date` -- so it can never fire on an August birthday.
 """
 
+# Conveyor deploys this file to dags/<your-project-name>/. Prefixing DAG ids
+# (and asset URIs) with that folder name keeps your DAGs apart from other
+# participants' DAGs in the shared Airflow.
+PROJECT = Path(__file__).parent.name
+
 MY_NAME = "Barack Obama"
 MY_BIRTHDAY = pendulum.datetime(1961, 8, 4, tz="Pacific/Honolulu")
 
 with DAG(
-    dag_id="solution_2_happy_birthday_v1",
+    dag_id=f"{PROJECT}_solution_2_happy_birthday_v1",
     description="Wishes you a happy birthday",
     default_args={"owner": "Airflow"},
     schedule="0 0 4 8 *",

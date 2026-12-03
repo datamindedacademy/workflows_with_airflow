@@ -151,12 +151,8 @@ cython_debug/
 *.ipynb
 logs/
 
-# airflow
-mount/
-/mount
+# Conveyor: every participant creates their own project config
+.conveyor/
 
-# slidev deck (docs/)
-docs/node_modules/
-docs/.slidev/
-docs/dist/
-docs/*.pdf
+# old docker-compose mounts
+mount/
