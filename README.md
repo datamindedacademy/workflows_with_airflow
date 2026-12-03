@@ -92,6 +92,15 @@ the environment's Airflow. Then open the environment in the Conveyor UI and
 click through to Airflow. A deploy takes a minute or two, not seconds: check
 a DAG locally before you deploy it.
 
+If `conveyor build` fails with `PermissionError: ... /opt/airflow/dags/<project>/.airflowignore`,
+the DAG validation container can't read the copy of your DAGs the CLI makes
+in `$TMPDIR`. The devcontainer already points `TMPDIR` at `~/.cache/tmp`;
+elsewhere, run `export TMPDIR=~/.cache/tmp && mkdir -p $TMPDIR` first.
+
+A new DAG shows up in Airflow about a minute after the deploy, **paused**:
+unpause it in the UI. Container tasks can sit in *queued* for a few minutes
+while Conveyor starts a node for them.
+
 ### Your DAGs among everyone else's
 
 All participants share the environment's Airflow, so names must be unique.
@@ -171,9 +180,9 @@ concepts are worth exploring on your own from here:
   security review finding.
 - **Failure notifications** — add an `on_failure_callback` to one of
   the trigger-rule DAGs (6 or 7) and watch it fire when a task fails.
-  It accepts a plain function or a notifier such as the Slack
-  provider's `SlackNotifier` (Conveyor's Airflow ships the Slack
-  provider); notifiers replace the old `email_on_failure` argument. Then try a
+  It accepts a plain function or a notifier such as `SmtpNotifier`
+  (the smtp provider is one of the few providers Conveyor's Airflow
+  ships); notifiers replace the old `email_on_failure` argument. Then try a
   `DeadlineAlert` (`from airflow.sdk import DeadlineAlert`), which
   fires when a run is *late* rather than when it fails. Reliable
   alerting is a big part of "orchestrating work" once you're past the

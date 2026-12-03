@@ -201,11 +201,15 @@ Related endpoints on the same base: `.../application_runs_by_id/<id>/download_lo
 ## 5. Trigger a run
 
 ```bash
-NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   "$BASE/api/v2/dags/<dag_id>/dagRuns" \
-  -d "{\"logical_date\":\"$NOW\",\"conf\":{}}"
+  -d '{"logical_date": null, "conf": {}}'
 ```
+
+`logical_date: null` behaves like a manual trigger without a date. If you pass a
+date, keep it inside the DAG's `start_date`/`end_date`: a run dated after the
+`end_date` (exercise 3's processing DAG has one) is created *without task
+instances* and "succeeds" immediately without doing anything.
 
 ### Trigger + wait in one step (with stuck-Pending detection)
 

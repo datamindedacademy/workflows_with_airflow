@@ -41,7 +41,7 @@ PROJECT = Path(__file__).parent.name
 
 @asset(
     name=f"{PROJECT}_solution_3b_processed_data",  # also the DAG id
-    uri=f"s3://bucket_name/{PROJECT}/ingress/processed.csv",
+    uri=f"s3://bucket_name/{PROJECT}/solution_3b/ingress/processed.csv",
     schedule="@daily",
 )
 def processed_data(self):
@@ -50,7 +50,7 @@ def processed_data(self):
 
 @asset(
     name=f"{PROJECT}_solution_3b_daily_report",
-    uri=f"s3://bucket_name/{PROJECT}/reports/daily_report.pdf",
+    uri=f"s3://bucket_name/{PROJECT}/solution_3b/reports/daily_report.pdf",
     schedule=processed_data,
 )
 def daily_report(self):

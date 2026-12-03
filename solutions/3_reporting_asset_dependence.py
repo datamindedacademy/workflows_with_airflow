@@ -15,7 +15,9 @@ is queued whenever `processing_dag`'s `done` task updates the
 The three backfilled updates from before the fix do not produce reports:
 a DAG only reacts to asset updates that happen while it is unpaused and
 scheduled on that asset. Asset scheduling is about *new* data arriving,
-not a replay of history; trigger the processing DAG to see it work.
+not a replay of history; trigger the processing DAG (without a logical
+date: a run dated after its end_date has no tasks) or clear one of its
+runs to see it work.
 
 BONUS: on Airflow 3.3 (what Conveyor runs) three quick processing runs
 usually give *fewer* than three reporting runs. Asset events that arrive
@@ -31,7 +33,7 @@ consumer that assumes "one run per update".
 # participants' DAGs in the shared Airflow.
 PROJECT = Path(__file__).parent.name
 
-data_ready = Asset(f"s3://bucket_name/{PROJECT}/ingress/processed.csv")
+data_ready = Asset(f"s3://bucket_name/{PROJECT}/solution_3/ingress/processed.csv")
 
 # Processing DAG - produces the asset
 processing_dag = DAG(

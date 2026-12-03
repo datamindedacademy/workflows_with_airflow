@@ -14,6 +14,13 @@
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
+  // `conveyor build` copies your DAGs to $TMPDIR and mounts them into a container
+  // that runs as another user. The default ACLs on the Codespace's /tmp make that
+  // copy unreadable for it ("Permission denied: .../.airflowignore"), so use a
+  // temp dir in the home folder instead.
+  "remoteEnv": {
+    "TMPDIR": "/home/vscode/.cache/tmp"
+  },
   "customizations": {
     "vscode": {
       "extensions": ["ms-python.python", "charliermarsh.ruff"],

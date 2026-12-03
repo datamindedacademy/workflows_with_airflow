@@ -20,7 +20,10 @@ is ever made. Do you see what's wrong?
 Hint: once you have fixed it, the backfilled updates are already in the
 past. A DAG only reacts to asset updates that happen while it is
 unpaused and scheduled on that asset, so trigger the processing DAG by
-hand to see the report follow.
+hand to see the report follow. Leave the logical date empty when you
+trigger: the processing DAG has an end_date in the past, so a run dated
+today gets no tasks at all. (Clearing one of the backfilled runs works
+too.)
 
 BONUS: once it works, trigger the processing DAG three times in quick
 succession. How many reporting runs do you get, and why? (Look at the
@@ -35,7 +38,7 @@ STRETCH: done early? Rebuild this pipeline with the @asset decorator in
 # participants' DAGs in the shared Airflow.
 PROJECT = Path(__file__).parent.name
 
-data_ready = Asset(f"s3://bucket_name/{PROJECT}/ingress/processed.csv")
+data_ready = Asset(f"s3://bucket_name/{PROJECT}/3/ingress/processed.csv")
 
 # Processing DAG - produces the asset
 processing_dag = DAG(

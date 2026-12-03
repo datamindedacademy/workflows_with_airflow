@@ -7,9 +7,9 @@ from airflow.sdk import DAG
 """
 Exercise 1: Top-level code cost
 
-Deploy this DAG and watch what happens: how long does the deploy take,
-and what does the DAG list in the Airflow UI show? (Import errors are
-listed at the top of the DAGs view.)
+Copy this DAG to dags/ and run `conveyor build`. It doesn't get far:
+read the error. (If an import error does make it to Airflow, it is
+listed at the top of the DAGs view in the UI.)
 
 Airflow does not run a DAG file once: the DAG processor re-imports it
 every time it parses the folder, and Conveyor imports it once more to
@@ -19,7 +19,8 @@ of the file runs on every parse, on the Airflow side of the platform.
 You'll practice: understanding DAG-file parsing cost, why heavy work at
 import time hurts, and where task code should run on Conveyor.
 
-Can you figure out what goes wrong, and how to fix it?
+Can you figure out what goes wrong, and how to fix it? Even with the
+import fixed, what would this file cost on every parse?
 
 Hint: on Conveyor, Airflow only orchestrates. Its image ships Airflow
 and a fixed set of providers, not your libraries (pandas, ...). Code

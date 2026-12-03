@@ -45,6 +45,12 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--run", required=True, help="dag_run_id (not URL-encoded)")
         else:
             p.add_argument("--conf", default="{}", help="JSON conf for the triggered run")
+            p.add_argument(
+                "--logical-date",
+                default=None,
+                help="logical date (RFC3339) for the run; default none, like a manual trigger without a date. "
+                "Use 'now' for the current time. A date after the DAG's end_date creates a run without tasks.",
+            )
     return parser
 
 
@@ -52,15 +58,16 @@ def log(msg: str) -> None:
     print(f"[{dt.datetime.now().strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def trigger(client: Client, dag_id: str, conf: str) -> str:
+def trigger(client: Client, dag_id: str, conf: str, logical_date: str | None) -> str:
     import json
 
     info = client.airflow("GET", f"/dags/{quote(dag_id)}")
     if info.get("is_paused"):
         log(f"warning: {dag_id} is paused; the run will stay queued until you unpause it")
-    now = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if logical_date == "now":
+        logical_date = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     run = client.airflow(
-        "POST", f"/dags/{quote(dag_id)}/dagRuns", body={"logical_date": now, "conf": json.loads(conf)}
+        "POST", f"/dags/{quote(dag_id)}/dagRuns", body={"logical_date": logical_date, "conf": json.loads(conf)}
     )
     log(f"triggered {dag_id} run {run['dag_run_id']}")
     return run["dag_run_id"]
@@ -82,6 +89,11 @@ def wait(client: Client, args, run_id: str) -> int:
             last_summary = summary
 
         if state == "success":
+            if not tis:
+                log(
+                    f"warning: {run_id} succeeded without any task instances: its logical date is probably "
+                    "outside the DAG's start_date/end_date, so nothing actually ran"
+                )
             log(f"SUCCESS {args.dag} {run_id}")
             return EXIT_OK
         if state == "failed":
@@ -132,7 +144,7 @@ def main() -> None:
         die_setup("no environment: pass --env or set CONVEYOR_ENV")
     try:
         client = Client(args.env)
-        run_id = trigger(client, args.dag, args.conf) if args.command == "run" else args.run
+        run_id = trigger(client, args.dag, args.conf, args.logical_date) if args.command == "run" else args.run
         sys.exit(wait(client, args, run_id))
     except SetupError as e:
         die_setup(str(e))

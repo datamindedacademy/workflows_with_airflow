@@ -128,7 +128,7 @@ class Client:
         params = {
             "podId": pod_id,
             "podType": pod_type,
-            "filter": filter_pattern,
+            "filterPattern": filter_pattern,
             "startFromHead": "true",
         }
         seen_tokens = set()

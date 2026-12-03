@@ -23,5 +23,7 @@ COPY . .
 # Your DAGs run on Conveyor, not here.
 RUN uv sync --frozen
 ENV PATH="/app/.venv/bin:$PATH"
+# Temp dir for the conveyor CLI (see remoteEnv.TMPDIR in devcontainer.json)
+RUN mkdir -p /home/vscode/.cache/tmp && chown -R vscode:vscode /home/vscode/.cache
 # Shell alias for the vscode user
 RUN echo "alias ll='ls -lh'" >> /home/vscode/.bashrc

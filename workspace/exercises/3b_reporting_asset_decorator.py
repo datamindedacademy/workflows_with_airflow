@@ -19,7 +19,7 @@ Concepts you'll need:
 1. @asset(name=..., uri=..., schedule=...) on a function. The name
    becomes the asset name and the DAG id; it defaults to the function
    name. Everyone shares one Airflow, and asset names must be unique, so
-   use name=f"{PROJECT}_processed_data". `self` inside it is the asset
+   use name=f"{PROJECT}_3b_processed_data". `self` inside it is the asset
    itself.
 2. schedule="@daily" for the producer; schedule=<the other asset> for the
    consumer, which then runs every time the producer succeeds.
@@ -28,8 +28,8 @@ Concepts you'll need:
    as a parameter, but it matches parameters to asset names, and your
    prefixed name is not a valid Python parameter name.)
 
-Deploy, unpause both DAGs, trigger `<project>_processed_data` by hand
-and watch `<project>_daily_report` start by itself. Then open the Assets
+Deploy, unpause both DAGs, trigger `<project>_3b_processed_data` by hand
+and watch `<project>_3b_daily_report` start by itself. Then open the Assets
 view.
 
 Questions to answer for yourself:
@@ -48,15 +48,15 @@ from airflow.sdk import asset
 PROJECT = Path(__file__).parent.name
 
 
-# TODO: make this an @asset with name=f"{PROJECT}_processed_data",
-# uri=f"s3://bucket_name/{PROJECT}/ingress/processed.csv"
+# TODO: make this an @asset with name=f"{PROJECT}_3b_processed_data",
+# uri=f"s3://bucket_name/{PROJECT}/3b/ingress/processed.csv"
 # that is rebuilt daily. Print where the data is written (self.uri).
 def processed_data(self):
     raise NotImplementedError("TODO: process and store the data")
 
 
-# TODO: make this an @asset with name=f"{PROJECT}_daily_report",
-# uri=f"s3://bucket_name/{PROJECT}/reports/daily_report.pdf"
+# TODO: make this an @asset with name=f"{PROJECT}_3b_daily_report",
+# uri=f"s3://bucket_name/{PROJECT}/3b/reports/daily_report.pdf"
 # that is rebuilt whenever processed_data is updated. Print which file the
 # report is based on (processed_data.uri).
 def daily_report(self):

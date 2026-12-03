@@ -56,7 +56,7 @@ from airflow.sdk import DAG, Asset
 PROJECT = Path(__file__).parent.name
 
 # Asset names must be unique in the shared Airflow, hence the prefix.
-ORDERS = Asset(name=f"{PROJECT}_orders", uri=f"s3://bucket_name/{PROJECT}/orders/")
+ORDERS = Asset(name=f"{PROJECT}_solution_12_orders", uri=f"s3://bucket_name/{PROJECT}/solution_12/orders/")
 
 
 # --- A pretend external job system -----------------------------------------
