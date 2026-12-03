@@ -15,3 +15,5 @@ COPY . .
 
 RUN uv sync --frozen
 ENV PATH="/app/.venv/bin:$PATH"
+# Shell alias for the vscode user
+RUN echo "alias ll='ls -lh'" >> /home/vscode/.bashrc
